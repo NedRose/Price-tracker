@@ -1,6 +1,6 @@
 # Price Tracker
 
-Semester project — Programming in Python (TUKE FEI).
+Semester project-Programming in Python (TUKE FEI).
 
 ## Description
 
