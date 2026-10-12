@@ -37,3 +37,6 @@ Thumbs.db
 # Docs build
 docs/*.aux
 docs/*.log
+
+# Staged commit helper folders
+_commits/
