@@ -40,3 +40,7 @@ docs/*.log
 
 # Staged commit helper folders
 _commits/
+
+
+#Ignore vscode AI rules
+.github\instructions\codacy.instructions.md
