@@ -1,187 +1,174 @@
 /**
- * PriceTracker Pro — Frontend Application
- * Vanilla JS SPA with real-time analytics, glassmorphic UI, and API integration
+ * Price Tracker — Frontend Controller
+ * Handcrafted vanilla JavaScript for the TUKE FEI semester project dashboard.
+ * Fully decoupled from backend, using standard REST API endpoints.
  */
 
 (function () {
   'use strict';
 
-  // State Management
+  // ---------------------------------------------------------------------------
+  // 1. Application State
+  // ---------------------------------------------------------------------------
   const state = {
     products: [],
-    activeFilter: 'all',
+    activeFilter: 'all', // 'all' | 'active' | 'target' | 'paused'
     searchQuery: '',
+    viewMode: 'cards',   // 'cards' | 'table'
     currentDetailId: null,
     isScrapingAll: false,
-    autoRefreshInterval: null,
   };
 
-  // DOM Elements Cache
-  const elements = {
-    productGrid: document.getElementById('productGrid'),
-    emptyState: document.getElementById('emptyState'),
-    addProductSection: document.getElementById('addProductSection'),
-    addProductForm: document.getElementById('addProductForm'),
-    btnToggleAddForm: document.getElementById('btnToggleAddForm'),
-    btnCloseForm: document.getElementById('btnCloseForm'),
-    btnResetForm: document.getElementById('btnResetForm'),
-    btnTestScrape: document.getElementById('btnTestScrape'),
-    btnScrapeAll: document.getElementById('btnScrapeAll'),
-    testScrapePreview: document.getElementById('testScrapePreview'),
-    previewStatusText: document.getElementById('previewStatusText'),
-    previewResults: document.getElementById('previewResults'),
-    searchFilter: document.getElementById('searchFilter'),
-    btnClearSearch: document.getElementById('btnClearSearch'),
-    filterChips: document.querySelectorAll('.filter-chip'),
+  // ---------------------------------------------------------------------------
+  // 2. Preset Test Targets
+  // ---------------------------------------------------------------------------
+  const PRESETS = {
+    book: {
+      name: 'A Light in the Attic (BooksToScrape)',
+      url: 'https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html',
+      selector: 'p.price_color',
+      target: '50.00',
+      currency: '£',
+    },
+    alza: {
+      name: 'Apple MacBook Air 13" M2 (Alza.sk)',
+      url: 'https://www.alza.sk/macbook-air-13-m2-vesmirne-sivy-sk-2022-d7247783.htm',
+      selector: '.price-box__price',
+      target: '1099.00',
+      currency: '€',
+    },
+    heureka: {
+      name: 'Apple iPhone 15 128GB (Heureka.sk)',
+      url: 'https://mobilne-telefony.heureka.sk/apple-iphone-15-128gb/',
+      selector: '.c-product-price__current',
+      target: '750.00',
+      currency: '€',
+    },
+    nay: {
+      name: 'Sony PlayStation 5 Slim (Nay.sk)',
+      url: 'https://www.nay.sk/sony-playstation-5-slim-digital-edition',
+      selector: '.price-main',
+      target: '449.00',
+      currency: '€',
+    },
+  };
 
-    // Top stats
+  // ---------------------------------------------------------------------------
+  // 3. DOM Elements Cache
+  // ---------------------------------------------------------------------------
+  const el = {
+    // Header & Actions
+    btnScrapeAll: document.getElementById('btnScrapeAll'),
+    btnOpenAddModal: document.getElementById('btnOpenAddModal'),
+
+    // Stats Strip
     statTotalProducts: document.getElementById('statTotalProducts'),
     statActiveProducts: document.getElementById('statActiveProducts'),
     statActiveRatio: document.getElementById('statActiveRatio'),
     statTrackedToday: document.getElementById('statTrackedToday'),
     statTargetsReached: document.getElementById('statTargetsReached'),
 
-    // Modal
-    detailModal: document.getElementById('detailModal'),
-    btnCloseModal: document.getElementById('btnCloseModal'),
-    modalTitle: document.getElementById('modalTitle'),
-    modalStatusBadge: document.getElementById('modalStatusBadge'),
-    modalProductUrl: document.getElementById('modalProductUrl'),
-    btnModalScrapeNow: document.getElementById('btnModalScrapeNow'),
-    btnRefreshChart: document.getElementById('btnRefreshChart'),
-    modalCurrentPrice: document.getElementById('modalCurrentPrice'),
-    modalTargetPrice: document.getElementById('modalTargetPrice'),
-    modalMinPrice: document.getElementById('modalMinPrice'),
-    modalMaxPrice: document.getElementById('modalMaxPrice'),
-    modalAvgPrice: document.getElementById('modalAvgPrice'),
-    modalTrend: document.getElementById('modalTrend'),
-    modalChartImg: document.getElementById('modalChartImg'),
-    chartLoader: document.getElementById('chartLoader'),
-    chartEmptyMessage: document.getElementById('chartEmptyMessage'),
-    modalHistoryCount: document.getElementById('modalHistoryCount'),
-    modalHistoryBody: document.getElementById('modalHistoryBody'),
-    modalCssSelector: document.getElementById('modalCssSelector'),
+    // Toolbar & Filters
+    searchInput: document.getElementById('searchInput'),
+    btnClearSearch: document.getElementById('btnClearSearch'),
+    filterBtns: document.querySelectorAll('.filter-btn'),
+    btnViewCards: document.getElementById('btnViewCards'),
+    btnViewTable: document.getElementById('btnViewTable'),
 
-    // Toast
-    toastContainer: document.getElementById('toastContainer'),
+    // Containers
+    productGrid: document.getElementById('productGrid'),
+    tableCard: document.getElementById('tableCard'),
+    productsTableBody: document.getElementById('productsTableBody'),
+    emptyState: document.getElementById('emptyState'),
+    btnEmptyAdd: document.getElementById('btnEmptyAdd'),
+
+    // Sandbox
+    sandboxForm: document.getElementById('sandboxForm'),
+    sandboxUrl: document.getElementById('sandboxUrl'),
+    sandboxSelector: document.getElementById('sandboxSelector'),
+    btnRunSandbox: document.getElementById('btnRunSandbox'),
+    sandboxOutput: document.getElementById('sandboxOutput'),
+    exampleChips: document.querySelectorAll('.example-chip'),
+
+    // Add Modal
+    addModal: document.getElementById('addModal'),
+    btnCloseAddModal: document.getElementById('btnCloseAddModal'),
+    btnCancelAdd: document.getElementById('btnCancelAdd'),
+    addForm: document.getElementById('addForm'),
+    inputUrl: document.getElementById('inputUrl'),
+    inputSelector: document.getElementById('inputSelector'),
+    inputName: document.getElementById('inputName'),
+    inputTarget: document.getElementById('inputTarget'),
+    selectCurrency: document.getElementById('selectCurrency'),
+    btnTestInModal: document.getElementById('btnTestInModal'),
+    modalTestResult: document.getElementById('modalTestResult'),
+    presetTags: document.querySelectorAll('.preset-tag'),
+
+    // History Modal
+    historyModal: document.getElementById('historyModal'),
+    btnCloseHistoryModal: document.getElementById('btnCloseHistoryModal'),
+    historyModalTitle: document.getElementById('historyModalTitle'),
+    modalProductStatus: document.getElementById('modalProductStatus'),
+    modalProductStoreLink: document.getElementById('modalProductStoreLink'),
+    btnModalScrapeNow: document.getElementById('btnModalScrapeNow'),
+
+    detailCurrentPrice: document.getElementById('detailCurrentPrice'),
+    detailTargetPrice: document.getElementById('detailTargetPrice'),
+    detailMinPrice: document.getElementById('detailMinPrice'),
+    detailMaxPrice: document.getElementById('detailMaxPrice'),
+    detailAvgPrice: document.getElementById('detailAvgPrice'),
+    detailTrend: document.getElementById('detailTrend'),
+    detailRecordCount: document.getElementById('detailRecordCount'),
+    svgChartStage: document.getElementById('svgChartStage'),
+    historyTableBody: document.getElementById('historyTableBody'),
+    detailSelectorCode: document.getElementById('detailSelectorCode'),
+
+    // Toasts
+    toastStack: document.getElementById('toastStack'),
   };
 
-  // ---------------------------------------------------------
-  // Utility & Formatting Functions
-  // ---------------------------------------------------------
-
-  /**
-   * Format numeric price into currency display
-   */
+  // ---------------------------------------------------------------------------
+  // 4. Utility Functions
+  // ---------------------------------------------------------------------------
   function formatPrice(price, currency = '€') {
-    if (price === null || price === undefined || isNaN(price)) {
-      return '--';
-    }
+    if (price === null || price === undefined || isNaN(price)) return '—';
     const num = Number(price);
-    const formattedNum = num.toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    return `${currency}${formattedNum}`;
+    return `${num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
   }
 
-  /**
-   * Format ISO date string into human relative time or friendly string
-   */
   function formatDate(dateStr) {
-    if (!dateStr) return 'Never updated';
+    if (!dateStr) return 'Не проверялся';
     try {
       const date = new Date(dateStr);
-      if (isNaN(date.getTime())) return 'Recently';
-
-      const now = new Date();
-      const diffSecs = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-      if (diffSecs < 10) return 'Just now';
-      if (diffSecs < 60) return `${diffSecs}s ago`;
+      if (isNaN(date.getTime())) return 'Недавно';
+      const diffSecs = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (diffSecs < 15) return 'Только что';
+      if (diffSecs < 60) return `${diffSecs} сек назад`;
       const diffMins = Math.floor(diffSecs / 60);
-      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffMins < 60) return `${diffMins} мин назад`;
       const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffHours < 24) return `${diffHours} ч назад`;
       const diffDays = Math.floor(diffHours / 24);
-      if (diffDays < 7) return `${diffDays}d ago`;
-
-      return date.toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      return `${diffDays} дн назад`;
     } catch {
-      return 'Recently';
+      return 'Недавно';
     }
   }
 
-  /**
-   * Truncate long URLs for clean presentation
-   */
-  function truncateUrl(url, maxLen = 45) {
+  function extractDomain(url) {
     if (!url) return '';
     try {
       const parsed = new URL(url);
-      const display = parsed.hostname + parsed.pathname;
-      if (display.length <= maxLen) return display;
-      return display.substring(0, maxLen - 3) + '...';
+      return parsed.hostname.replace(/^www\./, '');
     } catch {
-      if (url.length <= maxLen) return url;
-      return url.substring(0, maxLen - 3) + '...';
+      return 'веб-сайт';
     }
   }
 
-  /**
-   * Toast notification display
-   */
-  function showToast(message, type = 'info') {
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-
-    let iconSvg = '';
-    if (type === 'success') {
-      iconSvg = `
-        <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-green)" stroke-width="2">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>`;
-    } else if (type === 'error') {
-      iconSvg = `
-        <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-red)" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="15" y1="9" x2="9" y2="15"></line>
-          <line x1="9" y1="9" x2="15" y2="15"></line>
-        </svg>`;
-    } else {
-      iconSvg = `
-        <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary-cyan)" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="16" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12.01" y2="8"></line>
-        </svg>`;
-    }
-
-    toast.innerHTML = `
-      ${iconSvg}
-      <div class="toast-message">${escapeHtml(message)}</div>
-      <button class="toast-close" aria-label="Close notification">&times;</button>
-    `;
-
-    elements.toastContainer.appendChild(toast);
-
-    const closeBtn = toast.querySelector('.toast-close');
-    const dismiss = () => {
-      toast.classList.add('toast-hide');
-      setTimeout(() => {
-        if (toast.parentNode) {
-          toast.parentNode.removeChild(toast);
-        }
-      }, 250);
-    };
-
-    closeBtn.addEventListener('click', dismiss);
-    setTimeout(dismiss, 4500);
+  function truncateText(str, maxLen = 42) {
+    if (!str) return '';
+    if (str.length <= maxLen) return str;
+    return str.substring(0, maxLen - 3) + '...';
   }
 
   function escapeHtml(str) {
@@ -194,111 +181,101 @@
       .replace(/'/g, '&#039;');
   }
 
-  // ---------------------------------------------------------
-  // API Calls
-  // ---------------------------------------------------------
+  function showToast(message, type = 'info') {
+    if (!el.toastStack) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast-msg';
 
-  /**
-   * Fetch all products from server
-   */
+    let dotColor = 'var(--primary-hover)';
+    if (type === 'success') dotColor = 'var(--green-bright)';
+    if (type === 'error') dotColor = 'var(--red-bright)';
+
+    toast.innerHTML = `
+      <span style="width:8px; height:8px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
+      <div style="flex:1;">${escapeHtml(message)}</div>
+      <button style="background:transparent; border:none; color:var(--text-dim); font-size:1.1rem; cursor:pointer;" aria-label="Закрыть">&times;</button>
+    `;
+
+    el.toastStack.appendChild(toast);
+
+    const closeBtn = toast.querySelector('button');
+    const dismiss = () => {
+      toast.classList.add('toast-hide');
+      setTimeout(() => toast.remove(), 200);
+    };
+
+    closeBtn.addEventListener('click', dismiss);
+    setTimeout(dismiss, 4200);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Backend API Requests
+  // ---------------------------------------------------------------------------
   async function fetchProducts() {
     try {
-      const response = await fetch('/api/products');
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: Failed to fetch products`);
-      }
-      const data = await response.json();
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
       state.products = Array.isArray(data) ? data : [];
       renderStats();
-      renderProductGrid();
+      renderProductsView();
     } catch (err) {
-      console.error('Error fetching products:', err);
-      showToast(err.message || 'Could not load products', 'error');
+      console.error('Fetch products error:', err);
+      showToast('Не удалось загрузить список товаров: ' + err.message, 'error');
     }
   }
 
-  /**
-   * Create a new product entry
-   */
   async function createProduct(payload) {
     try {
-      const response = await fetch('/api/products', {
+      const res = await fetch('/api/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || errorData.message || `Creation failed (${response.status})`);
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.detail || 'Ошибка сохранения товара');
       }
 
-      showToast(`Added "${payload.name}" to tracking list`, 'success');
-      elements.addProductForm.reset();
-      elements.testScrapePreview.classList.add('hidden');
-      elements.addProductSection.classList.add('collapsed');
-
-      // Refresh list
+      showToast(`Товар "${payload.name}" успешно добавлен в отслеживание!`, 'success');
+      closeAddModal();
       await fetchProducts();
     } catch (err) {
-      console.error('Create product error:', err);
       showToast(err.message, 'error');
     }
   }
 
-  /**
-   * Delete a product
-   */
   async function deleteProduct(productId, productName) {
-    const confirmed = window.confirm(`Stop tracking and permanently delete "${productName}"?`);
-    if (!confirmed) return;
+    if (!window.confirm(`Вы уверены, что хотите удалить товар "${productName}" из отслеживания?`)) {
+      return;
+    }
 
     try {
-      const response = await fetch(`/api/products/${productId}`, {
-        method: 'DELETE',
-      });
+      const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(`Ошибка удаления (${res.status})`);
 
-      if (!response.ok) {
-        throw new Error(`Failed to delete product (${response.status})`);
-      }
-
-      showToast(`Deleted "${productName}"`, 'info');
-      if (state.currentDetailId === productId) {
-        closeDetailModal();
-      }
+      showToast(`Товар "${productName}" удалён`, 'info');
+      if (state.currentDetailId === productId) closeHistoryModal();
       await fetchProducts();
     } catch (err) {
-      console.error('Delete error:', err);
       showToast(err.message, 'error');
     }
   }
 
-  /**
-   * Toggle active state of product
-   */
   async function toggleProduct(productId) {
     try {
-      const response = await fetch(`/api/products/${productId}/toggle`, {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to toggle product status`);
-      }
-
-      const updated = await response.json();
-      const statusLabel = updated.is_active ? 'resumed' : 'paused';
-      showToast(`Tracking ${statusLabel} for "${updated.name}"`, 'info');
+      const res = await fetch(`/api/products/${productId}/toggle`, { method: 'POST' });
+      if (!res.ok) throw new Error('Не удалось изменить статус');
+      const updated = await res.json();
+      const statusLabel = updated.is_active ? 'возобновлен' : 'приостановлен';
+      showToast(`Мониторинг "${updated.name}" ${statusLabel}`, 'info');
       await fetchProducts();
     } catch (err) {
-      console.error('Toggle error:', err);
       showToast(err.message, 'error');
     }
   }
 
-  /**
-   * Scrape a single product now
-   */
   async function scrapeProduct(productId, btnElement = null) {
     let icon = null;
     if (btnElement) {
@@ -308,29 +285,24 @@
     }
 
     try {
-      const response = await fetch(`/api/scrape/${productId}`, {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        const errJson = await response.json().catch(() => ({}));
-        throw new Error(errJson.detail || 'Scraping run failed');
+      const res = await fetch(`/api/scrape/${productId}`, { method: 'POST' });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.detail || 'Ошибка при парсинге');
       }
 
-      const result = await response.json();
+      const result = await res.json();
       const product = state.products.find((p) => p.id === productId);
-      const prodName = product ? product.name : 'Product';
-      const priceText = formatPrice(result.price, product ? product.currency : '€');
+      const prodName = product ? product.name : 'Товар';
+      const priceText = formatPrice(result.price, result.currency || (product ? product.currency : '€'));
 
-      showToast(`Updated "${prodName}": ${priceText}`, 'success');
+      showToast(`Обновлено: "${prodName}" — ${priceText} (${result.response_time_ms} мс)`, 'success');
       await fetchProducts();
 
-      // If modal currently open for this product, refresh modal details
       if (state.currentDetailId === productId) {
-        await loadModalDetails(productId);
+        await loadHistoryModalData(productId);
       }
     } catch (err) {
-      console.error('Scrape error:', err);
       showToast(err.message, 'error');
     } finally {
       if (btnElement) {
@@ -340,35 +312,25 @@
     }
   }
 
-  /**
-   * Scrape all products at once
-   */
-  async function scrapeAll() {
+  async function scrapeAllProducts() {
     if (state.isScrapingAll) return;
     state.isScrapingAll = true;
 
-    const btn = elements.btnScrapeAll;
+    const btn = el.btnScrapeAll;
     const icon = btn.querySelector('.sync-icon');
     if (icon) icon.classList.add('rotating');
     btn.disabled = true;
 
-    showToast('Initiating scrape sequence for all active products...', 'info');
+    showToast('Запущен цикл проверки всех активных товаров...', 'info');
 
     try {
-      const response = await fetch('/api/scrape/all', {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Scrape all failed (${response.status})`);
-      }
-
-      const result = await response.json();
-      const count = result.total || (Array.isArray(result) ? result.length : 'all');
-      showToast(`Completed scraping cycle for ${count} products!`, 'success');
+      const res = await fetch('/api/scrape/all', { method: 'POST' });
+      if (!res.ok) throw new Error(`Ошибка пакетного обновления (${res.status})`);
+      const result = await res.json();
+      const count = result.total || result.successful || state.products.length;
+      showToast(`Проверка завершена! Обновлено товаров: ${count}`, 'success');
       await fetchProducts();
     } catch (err) {
-      console.error('Scrape all error:', err);
       showToast(err.message, 'error');
     } finally {
       state.isScrapingAll = false;
@@ -377,248 +339,61 @@
     }
   }
 
-  /**
-   * Test Scrape with URL and CSS selector before submitting
-   */
-  async function testScrape(url, selector) {
+  async function runSandboxTest(url, selector, targetContainer) {
     if (!url || !selector) {
-      showToast('Please provide both URL and CSS selector to test', 'error');
+      showToast('Укажите URL и CSS-селектор для проверки', 'error');
       return;
     }
 
-    elements.testScrapePreview.classList.remove('hidden');
-    elements.previewStatusText.textContent = 'Contacting target page and testing selector...';
-    elements.previewResults.innerHTML = `
-      <div style="display:flex; align-items:center; gap:0.5rem; color:var(--text-muted);">
-        <div class="spinner" style="width:16px;height:16px;border-width:2px;"></div>
-        Extracting elements...
+    targetContainer.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:0.85rem;">
+        <span class="spinner"></span>
+        <span>Отправка HTTP-запроса и извлечение данных...</span>
       </div>
     `;
 
     try {
-      const response = await fetch('/api/scrape/test', {
+      const res = await fetch('/api/scrape/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url, css_selector: selector }),
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
       if (data.success && data.price !== null && data.price !== undefined) {
-        elements.previewStatusText.textContent = 'Selector matched successfully!';
-        elements.previewResults.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:0.5rem;">
-            <div>
-              <span class="preview-chip-success">
-                Extracted Price: <strong>${data.price}</strong>
+        targetContainer.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:6px; width:100%;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <span style="color:var(--green-bright); font-weight:700; font-size:1.15rem; font-family:var(--font-mono);">
+                Успешно: ${formatPrice(data.price, data.currency || '€')}
+              </span>
+              <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">
+                Время ответа: ${data.response_time_ms} мс | Статус HTTP: ${data.status_code || 200}
               </span>
             </div>
-            ${data.raw_text ? `<div class="preview-raw-snippet">Extracted text: "${escapeHtml(data.raw_text)}"</div>` : ''}
+            ${data.raw_text ? `<div style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono); background:var(--bg-surface-raised); padding:4px 8px; border-radius:4px;">Исходный текст: "${escapeHtml(data.raw_text)}"</div>` : ''}
           </div>
         `;
-        showToast(`Found price: ${data.price}`, 'success');
+        showToast(`Селектор сработал! Найдено: ${data.price} ${data.currency}`, 'success');
       } else {
-        elements.previewStatusText.textContent = 'Scrape Test Failed';
-        elements.previewResults.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:0.5rem;">
-            <div>
-              <span class="preview-chip-error">
-                ${escapeHtml(data.error || 'No price parsed from matched selector')}
-              </span>
-            </div>
-            ${data.raw_text ? `<div class="preview-raw-snippet">Raw matched node text: "${escapeHtml(data.raw_text)}"</div>` : ''}
+        targetContainer.innerHTML = `
+          <div style="color:var(--red-bright); font-size:0.85rem; width:100%;">
+            <strong>Ошибка парсинга:</strong> ${escapeHtml(data.error || 'Селектор не найден на странице')}
+            ${data.raw_text ? `<div style="margin-top:6px; font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Текст найденного узла: "${escapeHtml(data.raw_text)}"</div>` : ''}
           </div>
         `;
-        showToast('Could not extract valid price. Check selector.', 'error');
+        showToast('Не удалось спарсить цену по указанному селектору', 'error');
       }
     } catch (err) {
-      elements.previewStatusText.textContent = 'Network or Server Error';
-      elements.previewResults.innerHTML = `<span class="preview-chip-error">${escapeHtml(err.message)}</span>`;
+      targetContainer.innerHTML = `<span style="color:var(--red-bright); font-size:0.85rem;">Ошибка сети: ${escapeHtml(err.message)}</span>`;
       showToast(err.message, 'error');
     }
   }
 
-  // ---------------------------------------------------------
-  // Modal & Analytics View
-  // ---------------------------------------------------------
-
-  /**
-   * Show product detail modal
-   */
-  async function showProductDetail(productId) {
-    state.currentDetailId = productId;
-    elements.detailModal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-
-    await loadModalDetails(productId);
-  }
-
-  async function loadModalDetails(productId) {
-    const product = state.products.find((p) => p.id === productId);
-    if (!product) return;
-
-    elements.modalTitle.textContent = product.name;
-    elements.modalProductUrl.href = product.url;
-    elements.modalCssSelector.textContent = product.css_selector;
-    elements.modalStatusBadge.textContent = product.is_active ? 'Active Tracking' : 'Monitoring Paused';
-    elements.modalStatusBadge.style.color = product.is_active ? 'var(--color-green)' : 'var(--text-dim)';
-
-    // Price summaries
-    elements.modalCurrentPrice.textContent = formatPrice(product.current_price, product.currency);
-    elements.modalTargetPrice.textContent = product.target_price ? formatPrice(product.target_price, product.currency) : 'None';
-
-    // Reset stats & chart to loading state
-    elements.modalMinPrice.textContent = '--';
-    elements.modalMaxPrice.textContent = '--';
-    elements.modalAvgPrice.textContent = '--';
-    elements.modalTrend.textContent = '--';
-    elements.modalTrend.className = 'metric-val trend-val';
-
-    elements.chartLoader.classList.remove('hidden');
-    elements.modalChartImg.classList.add('hidden');
-    elements.chartEmptyMessage.classList.add('hidden');
-
-    // Load Analytics
-    fetchAnalytics(productId, product.currency);
-
-    // Load Chart image with cache-buster
-    loadChartImage(productId);
-
-    // Load History records
-    fetchPriceHistory(productId, product.currency);
-  }
-
-  async function fetchAnalytics(productId, currency) {
-    try {
-      const response = await fetch(`/api/products/${productId}/analytics`);
-      if (!response.ok) return;
-
-      const data = await response.json();
-      if (data.statistics) {
-        if (data.statistics.min !== undefined && data.statistics.min !== null) {
-          elements.modalMinPrice.textContent = formatPrice(data.statistics.min, currency);
-        }
-        if (data.statistics.max !== undefined && data.statistics.max !== null) {
-          elements.modalMaxPrice.textContent = formatPrice(data.statistics.max, currency);
-        }
-        if (data.statistics.mean !== undefined && data.statistics.mean !== null) {
-          elements.modalAvgPrice.textContent = formatPrice(data.statistics.mean, currency);
-        }
-      }
-
-      if (data.trend && data.trend.direction) {
-        const dir = data.trend.direction.toLowerCase();
-        let trendText = dir;
-        let trendClass = 'metric-val trend-val';
-
-        if (dir.includes('down') || dir.includes('fall') || dir.includes('decreas')) {
-          trendText = '↓ Falling (Good)';
-          trendClass += ' text-green';
-        } else if (dir.includes('up') || dir.includes('ris') || dir.includes('increas')) {
-          trendText = '↑ Rising';
-          trendClass += ' text-red';
-        } else {
-          trendText = '→ Stable';
-        }
-
-        elements.modalTrend.textContent = trendText;
-        elements.modalTrend.className = trendClass;
-      }
-    } catch (err) {
-      console.warn('Analytics fetch skipped/failed:', err);
-    }
-  }
-
-  function loadChartImage(productId) {
-    const timestamp = new Date().getTime();
-    const chartUrl = `/api/products/${productId}/chart?t=${timestamp}`;
-
-    elements.modalChartImg.onload = () => {
-      elements.chartLoader.classList.add('hidden');
-      elements.chartEmptyMessage.classList.add('hidden');
-      elements.modalChartImg.classList.remove('hidden');
-    };
-
-    elements.modalChartImg.onerror = () => {
-      elements.chartLoader.classList.add('hidden');
-      elements.modalChartImg.classList.add('hidden');
-      elements.chartEmptyMessage.classList.remove('hidden');
-    };
-
-    elements.modalChartImg.src = chartUrl;
-  }
-
-  async function fetchPriceHistory(productId, currency) {
-    elements.modalHistoryBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:1.5rem;">Loading historical data points...</td></tr>`;
-
-    try {
-      const response = await fetch(`/api/products/${productId}/prices`);
-      if (!response.ok) throw new Error('Prices request failed');
-
-      const data = await response.json();
-      const prices = Array.isArray(data.prices) ? data.prices : [];
-
-      elements.modalHistoryCount.textContent = `${prices.length} point${prices.length === 1 ? '' : 's'} recorded`;
-
-      if (prices.length === 0) {
-        elements.modalHistoryBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:1.5rem;">No historical records yet. Try scraping now!</td></tr>`;
-        return;
-      }
-
-      // Sort descending by date
-      const sorted = [...prices].sort((a, b) => new Date(b.scraped_at) - new Date(a.scraped_at));
-
-      let rowsHtml = '';
-      for (let i = 0; i < sorted.length; i++) {
-        const item = sorted[i];
-        const nextItem = sorted[i + 1]; // Older item
-
-        let changeHtml = '<span style="color:var(--text-dim);">-</span>';
-        if (nextItem && item.price !== null && nextItem.price !== null) {
-          const diff = item.price - nextItem.price;
-          if (diff < 0) {
-            changeHtml = `<span class="text-green" style="font-weight:600;">▼ -${formatPrice(Math.abs(diff), currency)}</span>`;
-          } else if (diff > 0) {
-            changeHtml = `<span class="text-red" style="font-weight:600;">▲ +${formatPrice(diff, currency)}</span>`;
-          } else {
-            changeHtml = `<span style="color:var(--text-dim);">No change</span>`;
-          }
-        }
-
-        const dateObj = new Date(item.scraped_at);
-        const formattedFullDate = isNaN(dateObj) ? item.scraped_at : dateObj.toLocaleString();
-
-        rowsHtml += `
-          <tr>
-            <td style="font-family:'JetBrains Mono',monospace; font-size:0.78rem;">${escapeHtml(formattedFullDate)}</td>
-            <td style="color:var(--text-muted);">${formatDate(item.scraped_at)}</td>
-            <td style="font-weight:700; color:#fff;">${formatPrice(item.price, currency)}</td>
-            <td>${changeHtml}</td>
-          </tr>
-        `;
-      }
-
-      elements.modalHistoryBody.innerHTML = rowsHtml;
-    } catch (err) {
-      console.error('History fetch error:', err);
-      elements.modalHistoryBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--color-red);padding:1.5rem;">Failed to load history table</td></tr>`;
-    }
-  }
-
-  function closeDetailModal() {
-    elements.detailModal.classList.add('hidden');
-    document.body.style.overflow = '';
-    state.currentDetailId = null;
-    elements.modalChartImg.src = '';
-  }
-
-  // ---------------------------------------------------------
-  // Rendering & UI
-  // ---------------------------------------------------------
-
-  /**
-   * Update top analytics summary bar
-   */
+  // ---------------------------------------------------------------------------
+  // 6. View Rendering & UI Updates
+  // ---------------------------------------------------------------------------
   function renderStats() {
     const total = state.products.length;
     const active = state.products.filter((p) => p.is_active).length;
@@ -626,30 +401,24 @@
       (p) => p.target_price && p.current_price !== null && p.current_price <= p.target_price
     ).length;
 
-    // Tracked today calculation based on updated_at
-    const today = new Date().toDateString();
+    const todayStr = new Date().toDateString();
     const trackedToday = state.products.filter((p) => {
       if (!p.updated_at) return false;
       const d = new Date(p.updated_at);
-      return !isNaN(d) && d.toDateString() === today;
+      return !isNaN(d) && d.toDateString() === todayStr;
     }).length;
 
-    elements.statTotalProducts.textContent = total;
-    elements.statActiveProducts.textContent = active;
-    elements.statActiveRatio.textContent = total > 0 ? `${Math.round((active / total) * 100)}% active` : '0% active';
-    elements.statTrackedToday.textContent = trackedToday;
-    elements.statTargetsReached.textContent = targetMet;
+    if (el.statTotalProducts) el.statTotalProducts.textContent = total;
+    if (el.statActiveProducts) el.statActiveProducts.textContent = active;
+    const ratioNum = total > 0 ? Math.round((active / total) * 100) : 0;
+    if (el.statActiveRatio) el.statActiveRatio.textContent = `${ratioNum}%`;
+    if (el.statTrackedToday) el.statTrackedToday.textContent = trackedToday;
+    if (el.statTargetsReached) el.statTargetsReached.textContent = targetMet;
   }
 
-  /**
-   * Render product cards grid according to filters & search
-   */
-  function renderProductGrid() {
+  function getFilteredProducts() {
     const { products, activeFilter, searchQuery } = state;
-
-    // Apply Filter & Search
-    let filtered = products.filter((p) => {
-      // Filter tab
+    return products.filter((p) => {
       if (activeFilter === 'active' && !p.is_active) return false;
       if (activeFilter === 'paused' && p.is_active) return false;
       if (activeFilter === 'target') {
@@ -657,7 +426,6 @@
         if (!isMet) return false;
       }
 
-      // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchName = (p.name || '').toLowerCase().includes(q);
@@ -668,381 +436,664 @@
 
       return true;
     });
-
-    if (products.length === 0) {
-      elements.productGrid.innerHTML = '';
-      elements.emptyState.classList.remove('hidden');
-      return;
-    }
-
-    elements.emptyState.classList.add('hidden');
-
-    if (filtered.length === 0) {
-      elements.productGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
-          <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">No products match your current filters.</p>
-          <button class="btn btn-secondary btn-sm" onclick="resetFilters()">Reset Filters</button>
-        </div>
-      `;
-      return;
-    }
-
-    elements.productGrid.innerHTML = filtered.map((p) => renderCardHtml(p)).join('');
-    bindCardEvents();
   }
 
-  /**
-   * Generate Product Card HTML
-   */
-  function renderCardHtml(product) {
+  function renderProductsView() {
+    const filtered = getFilteredProducts();
+
+    if (state.products.length === 0) {
+      if (el.productGrid) el.productGrid.innerHTML = '';
+      if (el.tableCard) el.tableCard.classList.add('hidden');
+      if (el.emptyState) el.emptyState.classList.remove('hidden');
+      return;
+    }
+
+    if (el.emptyState) el.emptyState.classList.add('hidden');
+
+    if (filtered.length === 0) {
+      const emptySearchHtml = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md);">
+          <p style="font-size: 1rem; margin-bottom: 8px; font-weight: 600; color: #fff;">По вашему запросу ничего не найдено</p>
+          <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 16px;">Попробуйте сбросить фильтры или изменить поисковую фразу</p>
+          <button class="btn btn-secondary btn-sm" id="btnResetSearch">Сбросить фильтры</button>
+        </div>
+      `;
+
+      if (state.viewMode === 'cards') {
+        el.productGrid.innerHTML = emptySearchHtml;
+        el.tableCard.classList.add('hidden');
+      } else {
+        el.productGrid.innerHTML = '';
+        el.tableCard.classList.remove('hidden');
+        el.productsTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:36px; color:var(--text-muted);">Ничего не найдено по фильтру.</td></tr>`;
+      }
+
+      const btnReset = document.getElementById('btnResetSearch');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          state.activeFilter = 'all';
+          state.searchQuery = '';
+          if (el.searchInput) el.searchInput.value = '';
+          if (el.btnClearSearch) el.btnClearSearch.classList.add('hidden');
+          el.filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+          renderProductsView();
+        });
+      }
+      return;
+    }
+
+    if (state.viewMode === 'cards') {
+      if (el.tableCard) el.tableCard.classList.add('hidden');
+      if (el.productGrid) {
+        el.productGrid.classList.remove('hidden');
+        el.productGrid.innerHTML = filtered.map((p) => renderCardMarkup(p)).join('');
+        bindCardActions();
+      }
+    } else {
+      if (el.productGrid) el.productGrid.classList.add('hidden');
+      if (el.tableCard) {
+        el.tableCard.classList.remove('hidden');
+        el.productsTableBody.innerHTML = filtered.map((p) => renderTableRowMarkup(p)).join('');
+        bindTableActions();
+      }
+    }
+  }
+
+  function renderCardMarkup(p) {
     const isTargetMet =
-      product.target_price &&
-      product.current_price !== null &&
-      product.current_price <= product.target_price;
+      p.target_price &&
+      p.current_price !== null &&
+      p.current_price <= p.target_price;
 
-    const targetMetClass = isTargetMet ? 'target-reached' : '';
-    const statusClass = product.is_active ? 'active' : 'paused';
-    const statusText = product.is_active ? 'Active' : 'Paused';
-    const toggleIconText = product.is_active ? 'Pause Tracking' : 'Resume Tracking';
+    const domain = extractDomain(p.url);
+    const statusClass = p.is_active ? 'active' : 'paused';
+    const statusText = p.is_active ? '● Активен' : '○ На паузе';
 
-    // Target badge display
-    let targetDisplay = 'None set';
-    if (product.target_price !== null && product.target_price !== undefined) {
-      targetDisplay = formatPrice(product.target_price, product.currency);
+    let targetDiffMarkup = '';
+    if (p.target_price !== null && p.current_price !== null) {
+      const diff = p.current_price - p.target_price;
+      if (diff <= 0) {
+        targetDiffMarkup = `<span class="target-diff good">Скидка -${formatPrice(Math.abs(diff), p.currency)}</span>`;
+      } else {
+        targetDiffMarkup = `<span class="target-diff waiting">+${formatPrice(diff, p.currency)} до цели</span>`;
+      }
     }
 
     return `
-      <article class="product-card ${targetMetClass}" data-id="${product.id}">
-        <div>
-          <div class="card-top">
-            <h3 class="card-title" title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</h3>
-            <span class="status-badge ${statusClass}">
-              <span class="status-dot"></span>
-              ${statusText}
-            </span>
+      <article class="card-item ${isTargetMet ? 'target-met' : ''}" data-id="${p.id}">
+        <div class="card-head">
+          <span class="domain-pill">
+            <img class="domain-favicon" src="https://www.google.com/s2/favicons?domain=${escapeHtml(domain)}&sz=32" alt="" onerror="this.style.display='none'">
+            <span>${escapeHtml(domain)}</span>
+          </span>
+          <span class="badge-status ${statusClass}">${statusText}</span>
+        </div>
+
+        <h4 class="card-title" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h4>
+        <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="card-url-link" title="${escapeHtml(p.url)}">
+          <span>${escapeHtml(truncateText(p.url, 44))}</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+        </a>
+
+        <div class="price-container">
+          <div class="price-main">
+            <span class="price-caption">Текущая цена</span>
+            <span class="price-val">${formatPrice(p.current_price, p.currency)}</span>
           </div>
 
-          <div class="card-price-section">
-            <div class="price-main-row">
-              <span class="current-price">${formatPrice(product.current_price, product.currency)}</span>
-              ${
-                isTargetMet
-                  ? `<span class="target-met-tag" title="Current price is at or below target!">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                      </svg>
-                      Target Hit!
-                    </span>`
-                  : ''
-              }
-            </div>
-
-            <div class="price-meta-row">
-              <span class="target-price-info">
-                Target: <strong>${targetDisplay}</strong>
-              </span>
-            </div>
-          </div>
-
-          <div class="card-link-row">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
-            <a href="${escapeHtml(product.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(product.url)}">
-              ${escapeHtml(truncateUrl(product.url))}
-            </a>
+          <div class="price-target-info">
+            <span class="price-caption">Желаемая</span>
+            <span class="target-val">${p.target_price ? formatPrice(p.target_price, p.currency) : 'Не задана'}</span>
+            ${targetDiffMarkup}
           </div>
         </div>
 
-        <div class="card-footer">
-          <div class="last-updated" title="Last scraped: ${escapeHtml(product.updated_at || 'Never')}">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 12 14 14"></polyline>
+        <div class="card-meta">
+          <span>Селектор: <code class="selector-tag" title="${escapeHtml(p.css_selector)}">${escapeHtml(p.css_selector)}</code></span>
+          <span>${formatDate(p.updated_at)}</span>
+        </div>
+
+        <div class="card-actions">
+          <button class="card-btn primary btn-scrape-item" data-id="${p.id}" title="Проверить цену прямо сейчас">
+            <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
             </svg>
-            <span>${formatDate(product.updated_at)}</span>
-          </div>
+            <span>Проверить</span>
+          </button>
 
-          <div class="card-actions">
-            <!-- Scrape Now Button -->
-            <button class="action-btn card-btn-scrape" data-action="scrape" title="Scrape current price now">
-              <svg class="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-            </button>
+          <button class="card-btn btn-history-item" data-id="${p.id}" title="Посмотреть график и журнал цен">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            <span>История</span>
+          </button>
 
-            <!-- View Analytics & History Button -->
-            <button class="action-btn card-btn-view" data-action="view" title="View historical chart &amp; statistics">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-            </button>
+          <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="${p.is_active ? 'Приостановить мониторинг' : 'Возобновить мониторинг'}">
+            ${p.is_active ? '⏸' : '▶'}
+          </button>
 
-            <!-- Toggle Active Button -->
-            <button class="action-btn card-btn-toggle toggle-btn ${product.is_active ? 'is-active' : 'is-paused'}" data-action="toggle" title="${toggleIconText}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                ${
-                  product.is_active
-                    ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
-                    : '<polygon points="5 3 19 12 5 21 5 3"></polygon>'
-                }
-              </svg>
-            </button>
-
-            <!-- Delete Product Button -->
-            <button class="action-btn delete-btn card-btn-delete" data-action="delete" title="Delete product tracking">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-            </button>
-          </div>
+          <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Удалить товар">
+            &times;
+          </button>
         </div>
       </article>
     `;
   }
 
-  /**
-   * Bind events to dynamically generated card elements
-   */
-  function bindCardEvents() {
-    const cards = elements.productGrid.querySelectorAll('.product-card');
-    cards.forEach((card) => {
-      const id = parseInt(card.dataset.id, 10);
-      const product = state.products.find((p) => p.id === id);
-      if (!product) return;
+  function renderTableRowMarkup(p) {
+    const isTargetMet =
+      p.target_price &&
+      p.current_price !== null &&
+      p.current_price <= p.target_price;
 
-      // Scrape action
-      const scrapeBtn = card.querySelector('.card-btn-scrape');
-      if (scrapeBtn) {
-        scrapeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          scrapeProduct(id, scrapeBtn);
-        });
-      }
+    const domain = extractDomain(p.url);
+    const statusClass = p.is_active ? 'active' : 'paused';
+    const statusText = p.is_active ? 'Активен' : 'Пауза';
 
-      // View details action
-      const viewBtn = card.querySelector('.card-btn-view');
-      if (viewBtn) {
-        viewBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          showProductDetail(id);
-        });
-      }
+    return `
+      <tr data-id="${p.id}">
+        <td>
+          <div style="font-weight:600; color:#fff; cursor:pointer;" class="table-name-click" data-id="${p.id}">${escapeHtml(p.name)}</div>
+          <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; color:var(--text-dim); text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+            <img src="https://www.google.com/s2/favicons?domain=${escapeHtml(domain)}&sz=16" width="12" height="12" style="border-radius:2px;" alt="" onerror="this.style.display='none'">
+            <span>${escapeHtml(domain)} ↗</span>
+          </a>
+        </td>
+        <td><code class="selector-tag" style="max-width:140px;" title="${escapeHtml(p.css_selector)}">${escapeHtml(p.css_selector)}</code></td>
+        <td style="font-family:var(--font-mono); font-weight:700; color:#fff;">${formatPrice(p.current_price, p.currency)}</td>
+        <td style="font-family:var(--font-mono); color:var(--text-muted);">${p.target_price ? formatPrice(p.target_price, p.currency) : '—'}</td>
+        <td><span class="badge-status ${statusClass}">${statusText}</span></td>
+        <td style="font-size:0.8rem; color:var(--text-dim);">${formatDate(p.updated_at)}</td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex; gap:6px;">
+            <button class="card-btn-icon btn-scrape-item" data-id="${p.id}" title="Проверить цену"><svg class="sync-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>
+            <button class="card-btn-icon btn-history-item" data-id="${p.id}" title="История"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></button>
+            <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="Пауза/Пуск">${p.is_active ? '⏸' : '▶'}</button>
+            <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Удалить">&times;</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
 
-      // Toggle action
-      const toggleBtn = card.querySelector('.card-btn-toggle');
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleProduct(id);
-        });
-      }
+  function bindCardActions() {
+    if (!el.productGrid) return;
 
-      // Delete action
-      const deleteBtn = card.querySelector('.card-btn-delete');
-      if (deleteBtn) {
-        deleteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteProduct(id, product.name);
-        });
-      }
+    el.productGrid.querySelectorAll('.card-title').forEach((titleEl) => {
+      titleEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.card-item');
+        if (card) openHistoryModal(parseInt(card.dataset.id, 10));
+      });
+    });
 
-      // Click card body to open details
-      card.addEventListener('click', (e) => {
-        if (!e.target.closest('button') && !e.target.closest('a')) {
-          showProductDetail(id);
-        }
+    el.productGrid.querySelectorAll('.btn-history-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHistoryModal(parseInt(btn.dataset.id, 10));
+      });
+    });
+
+    el.productGrid.querySelectorAll('.btn-scrape-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        scrapeProduct(parseInt(btn.dataset.id, 10), btn);
+      });
+    });
+
+    el.productGrid.querySelectorAll('.btn-toggle-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleProduct(parseInt(btn.dataset.id, 10));
+      });
+    });
+
+    el.productGrid.querySelectorAll('.btn-delete-item').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteProduct(parseInt(btn.dataset.id, 10), btn.dataset.name);
       });
     });
   }
 
-  /**
-   * Render loading skeletons for initial appearance
-   */
-  function renderSkeletons() {
-    let skeletonsHtml = '';
-    for (let i = 0; i < 6; i++) {
-      skeletonsHtml += `
-        <div class="skeleton-card">
-          <div class="skeleton-shimmer"></div>
-          <div>
-            <div class="skeleton-line title"></div>
-            <div class="skeleton-line sub"></div>
-            <div class="skeleton-line price"></div>
-          </div>
-          <div class="skeleton-line actions"></div>
+  function bindTableActions() {
+    if (!el.productsTableBody) return;
+
+    el.productsTableBody.querySelectorAll('.table-name-click').forEach((nameEl) => {
+      nameEl.addEventListener('click', () => {
+        openHistoryModal(parseInt(nameEl.dataset.id, 10));
+      });
+    });
+
+    el.productsTableBody.querySelectorAll('.btn-history-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openHistoryModal(parseInt(btn.dataset.id, 10));
+      });
+    });
+
+    el.productsTableBody.querySelectorAll('.btn-scrape-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        scrapeProduct(parseInt(btn.dataset.id, 10), btn);
+      });
+    });
+
+    el.productsTableBody.querySelectorAll('.btn-toggle-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleProduct(parseInt(btn.dataset.id, 10));
+      });
+    });
+
+    el.productsTableBody.querySelectorAll('.btn-delete-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        deleteProduct(parseInt(btn.dataset.id, 10), btn.dataset.name);
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. Modals: Add Modal & History Modal
+  // ---------------------------------------------------------------------------
+  function openAddModal() {
+    if (!el.addModal) return;
+    el.addModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (el.inputUrl) el.inputUrl.focus();
+  }
+
+  function closeAddModal() {
+    if (!el.addModal) return;
+    el.addModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (el.addForm) el.addForm.reset();
+    if (el.modalTestResult) {
+      el.modalTestResult.classList.add('hidden');
+      el.modalTestResult.innerHTML = '';
+    }
+  }
+
+  async function openHistoryModal(productId) {
+    if (!el.historyModal) return;
+    state.currentDetailId = productId;
+    el.historyModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    await loadHistoryModalData(productId);
+  }
+
+  function closeHistoryModal() {
+    if (!el.historyModal) return;
+    state.currentDetailId = null;
+    el.historyModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  async function loadHistoryModalData(productId) {
+    const product = state.products.find((p) => p.id === productId);
+    if (!product) return;
+
+    if (el.historyModalTitle) el.historyModalTitle.textContent = product.name;
+    if (el.modalProductStoreLink) el.modalProductStoreLink.href = product.url;
+    if (el.detailSelectorCode) el.detailSelectorCode.textContent = product.css_selector;
+
+    if (el.modalProductStatus) {
+      el.modalProductStatus.textContent = product.is_active ? '● Активен' : '○ На паузе';
+      el.modalProductStatus.className = `badge-status ${product.is_active ? 'active' : 'paused'}`;
+    }
+
+    if (el.detailCurrentPrice) {
+      el.detailCurrentPrice.textContent = formatPrice(product.current_price, product.currency);
+    }
+    if (el.detailTargetPrice) {
+      el.detailTargetPrice.textContent = product.target_price ? formatPrice(product.target_price, product.currency) : 'Не задана';
+    }
+
+    try {
+      const [pricesRes, analyticsRes] = await Promise.all([
+        fetch(`/api/products/${productId}/prices`),
+        fetch(`/api/products/${productId}/analytics`),
+      ]);
+
+      const pricesData = pricesRes.ok ? await pricesRes.json() : { prices: [] };
+      const analyticsData = analyticsRes.ok ? await analyticsRes.json() : null;
+
+      const records = Array.isArray(pricesData.prices) ? pricesData.prices : [];
+      if (el.detailRecordCount) el.detailRecordCount.textContent = `${records.length} замеров`;
+
+      if (analyticsData && analyticsData.statistics) {
+        const stats = analyticsData.statistics;
+        if (el.detailMinPrice) el.detailMinPrice.textContent = stats.min !== null ? formatPrice(stats.min, product.currency) : '—';
+        if (el.detailMaxPrice) el.detailMaxPrice.textContent = stats.max !== null ? formatPrice(stats.max, product.currency) : '—';
+        if (el.detailAvgPrice) el.detailAvgPrice.textContent = stats.mean !== null ? formatPrice(stats.mean, product.currency) : '—';
+
+        const tr = analyticsData.trend;
+        if (el.detailTrend) {
+          if (tr && tr.direction) {
+            let trText = tr.direction;
+            if (tr.direction === 'decreasing') trText = `Снижение (${tr.change_pct}%)`;
+            else if (tr.direction === 'increasing') trText = `Рост (+${tr.change_pct}%)`;
+            else trText = `Стабильна (${tr.change_pct}%)`;
+            el.detailTrend.textContent = trText;
+          } else {
+            el.detailTrend.textContent = 'Стабильна';
+          }
+        }
+      }
+
+      renderSvgChart(records, product.currency);
+      renderHistoryTable(records, product.currency);
+    } catch (err) {
+      console.error('Failed to load modal details:', err);
+    }
+  }
+
+  function renderSvgChart(records, currency) {
+    if (!el.svgChartStage) return;
+
+    if (!records || records.length === 0) {
+      el.svgChartStage.innerHTML = `
+        <div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:0.85rem;">
+          Нет записанных замеров цен. Нажмите «Проверить сейчас» для первого замера.
         </div>
       `;
+      return;
     }
-    elements.productGrid.innerHTML = skeletonsHtml;
+
+    const sorted = [...records].sort((a, b) => new Date(a.scraped_at) - new Date(b.scraped_at));
+    const valid = sorted.filter((r) => r.price !== null && !isNaN(r.price));
+
+    if (valid.length === 0) {
+      el.svgChartStage.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim);">Нет числовых данных</div>';
+      return;
+    }
+
+    const prices = valid.map((r) => r.price);
+    const minP = Math.min(...prices);
+    const maxP = Math.max(...prices);
+    const range = maxP === minP ? 1 : maxP - minP;
+
+    const W = 700;
+    const H = 200;
+    const pad = { top: 25, right: 30, bottom: 30, left: 65 };
+    const chartW = W - pad.left - pad.right;
+    const chartH = H - pad.top - pad.bottom;
+
+    // Сетка и подписи уровней
+    const steps = [0, 0.5, 1];
+    const gridLines = steps.map((pct) => {
+      const y = pad.top + chartH * (1 - pct);
+      const val = minP + range * pct;
+      return `
+        <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="${pad.left - 10}" y="${y + 4}" fill="#6e7681" font-family="'JetBrains Mono', monospace" font-size="11" text-anchor="end">${val.toFixed(2)}</text>
+      `;
+    }).join('');
+
+    const points = valid.map((r, i) => {
+      const x = pad.left + (i / Math.max(valid.length - 1, 1)) * chartW;
+      const y = pad.top + chartH * (1 - (r.price - minP) / range);
+      return { x, y, price: r.price, date: r.scraped_at };
+    });
+
+    const pathStr = points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+    const areaStr = `${points[0].x.toFixed(1)},${H - pad.bottom} ` +
+      pathStr +
+      ` ${points[points.length - 1].x.toFixed(1)},${H - pad.bottom}`;
+
+    const dots = points.map((p) => `
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#388bfd" stroke="#ffffff" stroke-width="2">
+        <title>${formatPrice(p.price, currency)} (${formatDate(p.date)})</title>
+      </circle>
+    `).join('');
+
+    el.svgChartStage.innerHTML = `
+      <svg class="sparkline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="chartFillGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#388bfd" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#388bfd" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <polygon fill="url(#chartFillGradient)" points="${areaStr}"/>
+        <polyline fill="none" stroke="#388bfd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pathStr}"/>
+        ${dots}
+      </svg>
+    `;
   }
 
-  // ---------------------------------------------------------
-  // Global Event Listeners & Setup
-  // ---------------------------------------------------------
+  function renderHistoryTable(records, currency) {
+    if (!el.historyTableBody) return;
 
-  function setupEventListeners() {
-    // Toggle Add Form Visibility
-    elements.btnToggleAddForm.addEventListener('click', () => {
-      elements.addProductSection.classList.toggle('collapsed');
-      if (!elements.addProductSection.classList.contains('collapsed')) {
-        document.getElementById('inputName').focus();
-      }
-    });
+    if (!records || records.length === 0) {
+      el.historyTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">История замеров пуста.</td></tr>';
+      return;
+    }
 
-    elements.btnCloseForm.addEventListener('click', () => {
-      elements.addProductSection.classList.add('collapsed');
-    });
+    const sorted = [...records].sort((a, b) => new Date(b.scraped_at) - new Date(a.scraped_at));
+    let rows = '';
 
-    // Add Product Form Submission
-    elements.addProductForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    for (let i = 0; i < sorted.length; i++) {
+      const cur = sorted[i];
+      const prev = sorted[i + 1];
 
-      const name = document.getElementById('inputName').value.trim();
-      const url = document.getElementById('inputUrl').value.trim();
-      const selector = document.getElementById('inputSelector').value.trim();
-      const targetVal = document.getElementById('inputTargetPrice').value.trim();
-      const currency = document.getElementById('inputCurrency').value;
-
-      if (!name || !url || !selector) {
-        showToast('Please fill in all required fields (Name, URL, Selector)', 'error');
-        return;
-      }
-
-      const payload = {
-        name,
-        url,
-        css_selector: selector,
-        currency,
-      };
-
-      if (targetVal !== '') {
-        const parsedTarget = parseFloat(targetVal);
-        if (!isNaN(parsedTarget)) {
-          payload.target_price = parsedTarget;
+      let delta = '<span style="color:var(--text-dim);">—</span>';
+      if (prev && cur.price !== null && prev.price !== null) {
+        const diff = cur.price - prev.price;
+        if (diff < 0) {
+          delta = `<span style="color:var(--green-bright); font-weight:700;">▼ -${formatPrice(Math.abs(diff), currency)}</span>`;
+        } else if (diff > 0) {
+          delta = `<span style="color:var(--red-bright); font-weight:700;">▲ +${formatPrice(diff, currency)}</span>`;
+        } else {
+          delta = `<span style="color:var(--text-dim);">0.00</span>`;
         }
       }
 
-      const submitBtn = document.getElementById('btnSubmitProduct');
-      submitBtn.disabled = true;
-      try {
+      const d = new Date(cur.scraped_at);
+      const dateStr = isNaN(d.getTime()) ? cur.scraped_at : d.toLocaleString('ru-RU');
+
+      rows += `
+        <tr>
+          <td>${escapeHtml(dateStr)}</td>
+          <td style="color:var(--text-muted);">${formatDate(cur.scraped_at)}</td>
+          <td style="font-weight:700; color:#fff;">${formatPrice(cur.price, currency)}</td>
+          <td>${delta}</td>
+        </tr>
+      `;
+    }
+
+    el.historyTableBody.innerHTML = rows;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Event Listeners & Wiring
+  // ---------------------------------------------------------------------------
+  function setupEvents() {
+    // Topbar Scrape All
+    if (el.btnScrapeAll) {
+      el.btnScrapeAll.addEventListener('click', scrapeAllProducts);
+    }
+
+    // Open Add Modal
+    if (el.btnOpenAddModal) {
+      el.btnOpenAddModal.addEventListener('click', openAddModal);
+    }
+    if (el.btnEmptyAdd) {
+      el.btnEmptyAdd.addEventListener('click', openAddModal);
+    }
+
+    // Close Add Modal
+    if (el.btnCloseAddModal) el.btnCloseAddModal.addEventListener('click', closeAddModal);
+    if (el.btnCancelAdd) el.btnCancelAdd.addEventListener('click', closeAddModal);
+    if (el.addModal) {
+      el.addModal.addEventListener('click', (e) => {
+        if (e.target === el.addModal) closeAddModal();
+      });
+    }
+
+    // Add Modal Presets
+    el.presetTags.forEach((tag) => {
+      tag.addEventListener('click', () => {
+        const key = tag.dataset.preset;
+        const p = PRESETS[key];
+        if (p) {
+          if (el.inputUrl) el.inputUrl.value = p.url;
+          if (el.inputSelector) el.inputSelector.value = p.selector;
+          if (el.inputName) el.inputName.value = p.name;
+          if (el.inputTarget) el.inputTarget.value = p.target;
+          if (el.selectCurrency) el.selectCurrency.value = p.currency;
+        }
+      });
+    });
+
+    // Test inside Add Modal
+    if (el.btnTestInModal) {
+      el.btnTestInModal.addEventListener('click', () => {
+        const url = el.inputUrl.value.trim();
+        const selector = el.inputSelector.value.trim();
+        if (!url || !selector) {
+          showToast('Введите URL и CSS-селектор для теста', 'error');
+          return;
+        }
+        el.modalTestResult.classList.remove('hidden');
+        runSandboxTest(url, selector, el.modalTestResult);
+      });
+    }
+
+    // Submit Add Modal Form
+    if (el.addForm) {
+      el.addForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const url = el.inputUrl.value.trim();
+        const selector = el.inputSelector.value.trim();
+        let name = el.inputName.value.trim();
+        const targetStr = el.inputTarget.value.trim();
+        const currency = el.selectCurrency.value;
+
+        if (!url || !selector) {
+          showToast('Заполните обязательные поля (URL и CSS-селектор)', 'error');
+          return;
+        }
+
+        if (!name) {
+          name = extractDomain(url) + ' — товар';
+        }
+
+        const payload = {
+          name,
+          url,
+          css_selector: selector,
+          target_price: targetStr ? parseFloat(targetStr) : null,
+          currency: currency || '€',
+        };
+
         await createProduct(payload);
-      } finally {
-        submitBtn.disabled = false;
+      });
+    }
+
+    // Close History Modal
+    if (el.btnCloseHistoryModal) el.btnCloseHistoryModal.addEventListener('click', closeHistoryModal);
+    if (el.historyModal) {
+      el.historyModal.addEventListener('click', (e) => {
+        if (e.target === el.historyModal) closeHistoryModal();
+      });
+    }
+
+    // Scrape now from History Modal
+    if (el.btnModalScrapeNow) {
+      el.btnModalScrapeNow.addEventListener('click', async () => {
+        if (state.currentDetailId) {
+          await scrapeProduct(state.currentDetailId, el.btnModalScrapeNow);
+        }
+      });
+    }
+
+    // Global Escape Key to close modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (el.addModal && !el.addModal.classList.contains('hidden')) closeAddModal();
+        if (el.historyModal && !el.historyModal.classList.contains('hidden')) closeHistoryModal();
       }
     });
 
-    // Test Scrape Button in Form
-    elements.btnTestScrape.addEventListener('click', () => {
-      const url = document.getElementById('inputUrl').value.trim();
-      const selector = document.getElementById('inputSelector').value.trim();
-      testScrape(url, selector);
+    // Search Input
+    if (el.searchInput) {
+      el.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (el.btnClearSearch) {
+          el.btnClearSearch.classList.toggle('hidden', !state.searchQuery);
+        }
+        renderProductsView();
+      });
+    }
+
+    if (el.btnClearSearch) {
+      el.btnClearSearch.addEventListener('click', () => {
+        if (el.searchInput) el.searchInput.value = '';
+        state.searchQuery = '';
+        el.btnClearSearch.classList.add('hidden');
+        renderProductsView();
+      });
+    }
+
+    // Filter Buttons
+    el.filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        el.filterBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeFilter = btn.dataset.filter;
+        renderProductsView();
+      });
     });
 
-    // Scrape All Button
-    elements.btnScrapeAll.addEventListener('click', () => {
-      scrapeAll();
-    });
+    // View Mode Switcher
+    if (el.btnViewCards) {
+      el.btnViewCards.addEventListener('click', () => {
+        state.viewMode = 'cards';
+        el.btnViewCards.classList.add('active');
+        if (el.btnViewTable) el.btnViewTable.classList.remove('active');
+        renderProductsView();
+      });
+    }
 
-    // Search filter input
-    elements.searchFilter.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      if (state.searchQuery) {
-        elements.btnClearSearch.classList.remove('hidden');
-      } else {
-        elements.btnClearSearch.classList.add('hidden');
-      }
-      renderProductGrid();
-    });
+    if (el.btnViewTable) {
+      el.btnViewTable.addEventListener('click', () => {
+        state.viewMode = 'table';
+        el.btnViewTable.classList.add('active');
+        if (el.btnViewCards) el.btnViewCards.classList.remove('active');
+        renderProductsView();
+      });
+    }
 
-    elements.btnClearSearch.addEventListener('click', () => {
-      elements.searchFilter.value = '';
-      state.searchQuery = '';
-      elements.btnClearSearch.classList.add('hidden');
-      renderProductGrid();
-    });
-
-    // Filter Chips
-    elements.filterChips.forEach((chip) => {
+    // Sandbox Presets
+    el.exampleChips.forEach((chip) => {
       chip.addEventListener('click', () => {
-        elements.filterChips.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        state.activeFilter = chip.dataset.filter;
-        renderProductGrid();
+        const key = chip.dataset.preset;
+        const p = PRESETS[key];
+        if (p) {
+          if (el.sandboxUrl) el.sandboxUrl.value = p.url;
+          if (el.sandboxSelector) el.sandboxSelector.value = p.selector;
+        }
       });
     });
 
-    // Modal Events
-    elements.btnCloseModal.addEventListener('click', closeDetailModal);
-    elements.detailModal.addEventListener('click', (e) => {
-      if (e.target === elements.detailModal) {
-        closeDetailModal();
-      }
-    });
-
-    // Scrape Now inside Modal
-    elements.btnModalScrapeNow.addEventListener('click', () => {
-      if (state.currentDetailId) {
-        scrapeProduct(state.currentDetailId, elements.btnModalScrapeNow);
-      }
-    });
-
-    // Refresh Chart inside Modal
-    elements.btnRefreshChart.addEventListener('click', () => {
-      if (state.currentDetailId) {
-        loadChartImage(state.currentDetailId);
-      }
-    });
-
-    // Keyboard Shortcuts (Escape closes modal)
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !elements.detailModal.classList.contains('hidden')) {
-        closeDetailModal();
-      }
-    });
-
-    // Global helper exposed for empty state button
-    window.openAddForm = function () {
-      elements.addProductSection.classList.remove('collapsed');
-      document.getElementById('inputName').focus();
-      window.scrollTo({ top: elements.addProductSection.offsetTop - 30, behavior: 'smooth' });
-    };
-
-    window.resetFilters = function () {
-      elements.searchFilter.value = '';
-      state.searchQuery = '';
-      state.activeFilter = 'all';
-      elements.btnClearSearch.classList.add('hidden');
-      elements.filterChips.forEach((c) => {
-        if (c.dataset.filter === 'all') c.classList.add('active');
-        else c.classList.remove('active');
+    // Sandbox Run Form
+    if (el.sandboxForm) {
+      el.sandboxForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = el.sandboxUrl.value.trim();
+        const selector = el.sandboxSelector.value.trim();
+        runSandboxTest(url, selector, el.sandboxOutput);
       });
-      renderProductGrid();
-    };
+    }
   }
 
-  // Auto-refresh timer every 60 seconds
-  function startAutoRefresh() {
-    if (state.autoRefreshInterval) clearInterval(state.autoRefreshInterval);
-    state.autoRefreshInterval = setInterval(() => {
-      // Background sync without disrupting user form interaction
-      fetchProducts();
-    }, 60000);
-  }
-
-  // Initial Boot
+  // ---------------------------------------------------------------------------
+  // 9. Application Bootstrap
+  // ---------------------------------------------------------------------------
   function init() {
-    renderSkeletons();
-    setupEventListeners();
+    setupEvents();
     fetchProducts();
-    startAutoRefresh();
   }
 
-  // Start app on DOMContentLoaded
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

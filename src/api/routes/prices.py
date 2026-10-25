@@ -6,7 +6,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
-from src.api.schemas import PriceHistoryResponse, PriceRecordResponse, ProductResponse
+from src.api.schemas import (
+    AnalyticsResponse,
+    PriceHistoryResponse,
+    PriceRecordResponse,
+    ProductResponse,
+)
 from src.database.repository import PriceRepository, ProductRepository
 from src.database.session import get_db
 
@@ -46,4 +51,54 @@ def get_price_history(
         product=ProductResponse.model_validate(product),
         prices=price_responses,
         total=len(price_responses),
+    )
+
+
+@router.get("/{product_id}/analytics", response_model=AnalyticsResponse)
+def get_product_analytics(
+    product_id: int,
+    db: Session = Depends(get_db),
+) -> AnalyticsResponse:
+    """Return aggregated statistical price metrics and trend direction."""
+    product = ProductRepository.get_by_id(db=db, product_id=product_id)
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Product with id {product_id} not found",
+        )
+
+    records = PriceRepository.get_history(db=db, product_id=product_id, limit=500)
+    prices = [r.price for r in records if r.price is not None]
+
+    if not prices:
+        return AnalyticsResponse(
+            product_id=product_id,
+            statistics={"min": None, "max": None, "mean": None, "count": 0},
+            trend={"direction": "Stable", "change_pct": 0.0},
+        )
+
+    min_val = min(prices)
+    max_val = max(prices)
+    mean_val = round(sum(prices) / len(prices), 2)
+
+    direction = "Stable"
+    change_pct = 0.0
+    if len(prices) >= 2:
+        diff = prices[-1] - prices[0]
+        if prices[0] > 0:
+            change_pct = round((diff / prices[0]) * 100, 2)
+        if diff < 0:
+            direction = "Decreasing"
+        elif diff > 0:
+            direction = "Increasing"
+
+    return AnalyticsResponse(
+        product_id=product_id,
+        statistics={
+            "min": min_val,
+            "max": max_val,
+            "mean": mean_val,
+            "count": len(prices),
+        },
+        trend={"direction": direction, "change_pct": change_pct},
     )

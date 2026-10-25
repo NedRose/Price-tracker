@@ -1,434 +1,414 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PriceTracker Pro — Real-time Web Price Intelligence</title>
+  <title>Price Tracker — Мониторинг цен интернет-магазинов</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
-  <!-- Ambient background glow elements -->
-  <div class="glow-orb glow-orb-1" aria-hidden="true"></div>
-  <div class="glow-orb glow-orb-2" aria-hidden="true"></div>
-  <div class="glow-orb glow-orb-3" aria-hidden="true"></div>
-  <div class="bg-grid-overlay" aria-hidden="true"></div>
 
-  <!-- Main Container -->
-  <div class="app-layout">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="brand-badge">
-          <div class="logo-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title-wrap">
-              <h1 class="brand-title">Price<span class="gradient-text">Tracker</span></h1>
-              <span class="badge badge-pro">PRO</span>
-            </div>
-            <p class="brand-subtitle">Autonomous Web Scraping &amp; Real-time Price Intelligence</p>
-          </div>
+  <!-- Верхняя панель (Header) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">Price Tracker</span>
+          <span class="brand-tag">TUKE FEI • Семестровый проект</span>
         </div>
       </div>
 
-      <div class="header-actions">
-        <div class="live-pulse-container" title="System Online">
-          <span class="live-dot"></span>
-          <span class="live-text">Live Sync</span>
-        </div>
-        <button id="btnScrapeAll" class="btn btn-secondary scrape-all-btn" title="Trigger scraping for all active products">
-          <svg class="btn-icon sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <nav class="nav-menu">
+        <a href="#products-section" class="nav-item active">Товары</a>
+        <a href="#sandbox-section" class="nav-item">Тест парсера</a>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item nav-external">
+          <span>Swagger API</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+        </a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnScrapeAll" class="btn btn-secondary" title="Запустить проверку цен для всех активных товаров">
+          <svg class="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
-          <span class="btn-text">Scrape All Now</span>
+          <span>Обновить все</span>
         </button>
-        <button id="btnToggleAddForm" class="btn btn-primary" title="Toggle tracking new product">
-          <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          <span>Track Product</span>
+        <button id="btnOpenAddModal" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Добавить товар</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Top Analytics Stats Bar -->
-    <section class="stats-grid" id="statsBar" aria-label="Key metrics summary">
-      <div class="stat-card glass-panel">
-        <div class="stat-icon-wrapper blue">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
-            <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-label">Total Products</span>
-          <div class="stat-value-group">
-            <span class="stat-value" id="statTotalProducts">0</span>
-            <span class="stat-trend neutral">Monitored</span>
+  <!-- Основная рабочая область -->
+  <main class="page-container">
+
+    <!-- Сводная строка ключевых показателей -->
+    <section class="stats-strip" aria-label="Сводка системы">
+      <div class="stat-col">
+        <div class="stat-head">
+          <span class="stat-caption">Всего товаров</span>
+          <div class="stat-icon-wrap" title="База отслеживаемых товаров">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
           </div>
+        </div>
+        <div class="stat-val-row">
+          <span class="stat-num" id="statTotalProducts">0</span>
+          <span class="stat-sub">в базе</span>
         </div>
       </div>
 
-      <div class="stat-card glass-panel">
-        <div class="stat-icon-wrapper green">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22 4 12 14.01 9 11.01"/>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-label">Active Monitoring</span>
-          <div class="stat-value-group">
-            <span class="stat-value" id="statActiveProducts">0</span>
-            <span class="stat-trend positive" id="statActiveRatio">0% active</span>
+      <div class="stat-col">
+        <div class="stat-head">
+          <span class="stat-caption">Активный мониторинг</span>
+          <div class="stat-icon-wrap font-green" title="Мониторинг запущен">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
           </div>
+        </div>
+        <div class="stat-val-row">
+          <span class="stat-num" id="statActiveProducts">0</span>
+          <span class="stat-sub font-green" id="statActiveRatio">0%</span>
         </div>
       </div>
 
-      <div class="stat-card glass-panel">
-        <div class="stat-icon-wrapper purple">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-label">Tracked Today</span>
-          <div class="stat-value-group">
-            <span class="stat-value" id="statTrackedToday">0</span>
-            <span class="stat-trend positive">Scrapes today</span>
+      <div class="stat-col">
+        <div class="stat-head">
+          <span class="stat-caption">Проверок сегодня</span>
+          <div class="stat-icon-wrap" title="Запросы к магазинам">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
           </div>
+        </div>
+        <div class="stat-val-row">
+          <span class="stat-num" id="statTrackedToday">0</span>
+          <span class="stat-sub">запросов</span>
         </div>
       </div>
 
-      <div class="stat-card glass-panel">
-        <div class="stat-icon-wrapper amber">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <polygon points="12 8 8 12 12 16 16 12 12 8"/>
-          </svg>
-        </div>
-        <div class="stat-info">
-          <span class="stat-label">Target Alerts Hit</span>
-          <div class="stat-value-group">
-            <span class="stat-value" id="statTargetsReached">0</span>
-            <span class="stat-trend highlight">Below target</span>
+      <div class="stat-col">
+        <div class="stat-head">
+          <span class="stat-caption">Ниже целевой цены</span>
+          <div class="stat-icon-wrap font-amber" title="Товары со сниженной ценой">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+              <line x1="7" y1="7" x2="7.01" y2="7"/>
+            </svg>
           </div>
+        </div>
+        <div class="stat-val-row">
+          <span class="stat-num" id="statTargetsReached">0</span>
+          <span class="stat-sub font-amber">скидок</span>
         </div>
       </div>
     </section>
 
-    <!-- Collapsible Add Product Form Section -->
-    <section class="form-section glass-panel" id="addProductSection">
-      <div class="form-header">
-        <div class="form-title-wrap">
-          <div class="section-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="16"></line>
-              <line x1="8" y1="12" x2="16" y2="12"></line>
-            </svg>
-          </div>
-          <div>
-            <h2 class="form-title">Track New Product</h2>
-            <p class="form-desc">Configure automated web price extraction with CSS selectors</p>
-          </div>
-        </div>
-        <button id="btnCloseForm" class="btn-icon-only text-muted hover-glow" title="Collapse Form">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-
-      <form id="addProductForm" novalidate autocomplete="off">
-        <div class="form-grid">
-          <!-- Product Name -->
-          <div class="input-group col-span-2">
-            <label for="inputName">Product Title <span class="required">*</span></label>
-            <div class="input-wrapper">
-              <span class="input-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                </svg>
-              </span>
-              <input type="text" id="inputName" name="name" placeholder="e.g. Sony WH-1000XM5 Wireless Headphones" required>
-            </div>
+    <!-- Секция: Список товаров -->
+    <section class="content-block" id="products-section">
+      <!-- Панель фильтров и поиска -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-field">
+            <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию или ссылке...">
+            <button id="btnClearSearch" class="search-clear hidden">&times;</button>
           </div>
 
-          <!-- Product URL -->
-          <div class="input-group col-span-2">
-            <label for="inputUrl">Product Page URL <span class="required">*</span></label>
-            <div class="input-wrapper">
-              <span class="input-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                </svg>
-              </span>
-              <input type="url" id="inputUrl" name="url" placeholder="https://www.example.com/product/sony-wh1000xm5" required>
-            </div>
-          </div>
-
-          <!-- CSS Selector -->
-          <div class="input-group col-span-2">
-            <div class="label-with-helper">
-              <label for="inputSelector">CSS Price Selector <span class="required">*</span></label>
-              <span class="helper-hint">Inspect element &amp; copy selector</span>
-            </div>
-            <div class="input-wrapper">
-              <span class="input-icon font-mono">#</span>
-              <input type="text" id="inputSelector" name="css_selector" class="font-mono" placeholder="e.g. .price-value, span[data-testid='price'], #priceblock_ourprice" required>
-            </div>
-          </div>
-
-          <!-- Target Price -->
-          <div class="input-group">
-            <label for="inputTargetPrice">Target Price (Optional)</label>
-            <div class="input-wrapper">
-              <span class="input-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 14 14"></polyline>
-                </svg>
-              </span>
-              <input type="number" id="inputTargetPrice" name="target_price" step="0.01" min="0" placeholder="e.g. 299.99">
-            </div>
-          </div>
-
-          <!-- Currency Selector -->
-          <div class="input-group">
-            <label for="inputCurrency">Currency</label>
-            <div class="input-wrapper select-wrapper">
-              <select id="inputCurrency" name="currency">
-                <option value="€" selected>€ EUR (Euro)</option>
-                <option value="$">$ USD (US Dollar)</option>
-                <option value="Kč">Kč CZK (Czech Koruna)</option>
-                <option value="£">£ GBP (British Pound)</option>
-              </select>
-            </div>
+          <div class="filter-tabs">
+            <button class="filter-btn active" data-filter="all">Все товары</button>
+            <button class="filter-btn" data-filter="active">Активные</button>
+            <button class="filter-btn" data-filter="target">Подешевели</button>
+            <button class="filter-btn" data-filter="paused">На паузе</button>
           </div>
         </div>
 
-        <!-- Live Scraping Preview Box -->
-        <div id="testScrapePreview" class="test-preview-box hidden" role="region" aria-live="polite">
-          <div class="preview-status-indicator">
-            <span class="pulse-indicator"></span>
-            <span id="previewStatusText">Testing target selector...</span>
-          </div>
-          <div id="previewResults" class="preview-results-content"></div>
-        </div>
-
-        <!-- Form Action Buttons -->
-        <div class="form-actions-bar">
-          <button type="button" id="btnTestScrape" class="btn btn-tertiary">
-            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-            <span class="btn-text">Test Scrape First</span>
-          </button>
-          
-          <div class="right-buttons">
-            <button type="reset" id="btnResetForm" class="btn btn-ghost">Clear</button>
-            <button type="submit" id="btnSubmitProduct" class="btn btn-primary">
-              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-              <span class="btn-text">Add to Tracker</span>
+        <div class="toolbar-right">
+          <div class="view-switch">
+            <button id="btnViewCards" class="view-switch-btn active" title="Карточки">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+            <button id="btnViewTable" class="view-switch-btn" title="Таблица">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </button>
           </div>
         </div>
-      </form>
+      </div>
+
+      <!-- Сетка карточек товаров -->
+      <div class="cards-grid" id="productGrid">
+        <!-- Заполняется через JS -->
+      </div>
+
+      <!-- Табличный вид -->
+      <div class="table-card hidden" id="tableCard">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th>Селектор цены</th>
+              <th>Текущая цена</th>
+              <th>Цель</th>
+              <th>Статус</th>
+              <th>Обновлено</th>
+              <th style="text-align: right;">Действия</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody">
+            <!-- Заполняется через JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Состояние: список пуст -->
+      <div class="empty-box hidden" id="emptyState">
+        <div class="empty-icon-wrap">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <h3 class="empty-heading">Список отслеживания пуст</h3>
+        <p class="empty-text">Добавьте первый товар: вставьте ссылку на интернет-магазин и CSS-селектор элемента цены.</p>
+        <button id="btnEmptyAdd" class="btn btn-primary">Добавить первый товар</button>
+      </div>
     </section>
 
-    <!-- Filter & Search Controls Bar -->
-    <div class="controls-bar">
-      <div class="search-input-wrapper">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="searchFilter" placeholder="Search tracked products by title, domain or selector..." autocomplete="off">
-        <button id="btnClearSearch" class="btn-clear hidden" title="Clear search">&times;</button>
-      </div>
-
-      <div class="filter-group">
-        <button class="filter-chip active" data-filter="all">All Products</button>
-        <button class="filter-chip" data-filter="active">Active Only</button>
-        <button class="filter-chip" data-filter="target">Target Reached</button>
-        <button class="filter-chip" data-filter="paused">Paused</button>
-      </div>
-    </div>
-
-    <!-- Product Cards Grid Container -->
-    <main>
-      <div id="productGrid" class="product-grid" aria-live="polite">
-        <!-- Skeleton loaders or dynamic product cards -->
-      </div>
-
-      <!-- Empty State View -->
-      <div id="emptyState" class="empty-state glass-panel hidden">
-        <div class="empty-state-graphic">
-          <div class="empty-icon-circle">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-2z"/>
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <path d="M16 10a4 4 0 0 1-8 0"/>
-            </svg>
+    <!-- Секция: Интерактивный тест парсера (Sandbox) -->
+    <section class="content-block" id="sandbox-section">
+      <div class="sandbox-panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">Тестирование парсера (Sandbox)</h3>
+            <p class="panel-desc">Быстрая проверка работы селектора без сохранения товара в базу данных. Парсер отправит HTTP-запрос, извлечёт значение и покажет результат.</p>
           </div>
-          <div class="empty-radar-wave"></div>
+          
+          <div class="quick-examples">
+            <span class="examples-title">Примеры для теста:</span>
+            <button type="button" class="example-chip" data-preset="book">BooksToScrape (Книга)</button>
+            <button type="button" class="example-chip" data-preset="alza">Alza.sk (.price-box__price)</button>
+            <button type="button" class="example-chip" data-preset="heureka">Heureka.sk (.c-product-price__current)</button>
+          </div>
         </div>
-        <h3 class="empty-title">No Tracked Products Yet</h3>
-        <p class="empty-subtitle">Start tracking any e-commerce or retail item across the web. Get automated updates, alerts, and historical price analytics.</p>
-        <button class="btn btn-primary btn-large" onclick="openAddForm()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Track Your First Product
-        </button>
+
+        <form id="sandboxForm" class="sandbox-form">
+          <div class="sandbox-row">
+            <div class="input-field flex-3">
+              <label for="sandboxUrl">URL страницы товара</label>
+              <input type="url" id="sandboxUrl" placeholder="https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" required>
+            </div>
+
+            <div class="input-field flex-2">
+              <label for="sandboxSelector">CSS-селектор элемента с ценой</label>
+              <input type="text" id="sandboxSelector" class="font-mono" placeholder="p.price_color" required>
+            </div>
+
+            <button type="submit" id="btnRunSandbox" class="btn btn-primary btn-sandbox-run">
+              <span>Проверить парсинг</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Блок вывода результатов теста -->
+        <div class="sandbox-output" id="sandboxOutput">
+          <span class="output-placeholder">Введите URL и CSS-селектор, затем нажмите «Проверить парсинг»</span>
+        </div>
       </div>
-    </main>
+    </section>
+
+  </main>
+
+  <!-- Модальное окно: Добавление товара -->
+  <div class="modal-backdrop hidden" id="addModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Новый товар для отслеживания</h3>
+          <p class="modal-subtitle">Сервер будет периодически проверять цену и сохранять историю</p>
+        </div>
+        <button class="modal-close-btn" id="btnCloseAddModal">&times;</button>
+      </div>
+
+      <form id="addForm" class="modal-form">
+        <!-- Готовые пресеты -->
+        <div class="presets-bar">
+          <span class="presets-label">Готовые пресеты:</span>
+          <button type="button" class="preset-tag" data-preset="book">BooksToScrape</button>
+          <button type="button" class="preset-tag" data-preset="alza">Alza.sk</button>
+          <button type="button" class="preset-tag" data-preset="heureka">Heureka.sk</button>
+          <button type="button" class="preset-tag" data-preset="nay">Nay.sk</button>
+        </div>
+
+        <div class="form-group">
+          <label for="inputUrl">URL страницы товара <span class="req">*</span></label>
+          <input type="url" id="inputUrl" placeholder="https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" required>
+        </div>
+
+        <div class="form-group">
+          <label for="inputSelector">CSS-селектор цены <span class="req">*</span></label>
+          <div class="input-with-button">
+            <input type="text" id="inputSelector" class="font-mono" placeholder="p.price_color" required>
+            <button type="button" id="btnTestInModal" class="btn btn-secondary btn-sm">Проверить</button>
+          </div>
+          <span class="input-hint">Например: <code>p.price_color</code> или <code>.price-box__price</code></span>
+        </div>
+
+        <!-- Превью теста внутри формы -->
+        <div class="inline-test-box hidden" id="modalTestResult"></div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="inputName">Название товара (опционально)</label>
+            <input type="text" id="inputName" placeholder="Например: Книга A Light in the Attic">
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="inputTarget">Желаемая цена</label>
+            <input type="number" id="inputTarget" step="0.01" min="0" placeholder="50.00">
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="selectCurrency">Валюта</label>
+            <select id="selectCurrency">
+              <option value="€">EUR (€)</option>
+              <option value="£" selected>GBP (£)</option>
+              <option value="$">USD ($)</option>
+              <option value="Kč">CZK (Kč)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelAdd">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAdd">Сохранить товар</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <!-- Product Detail & Analytics Modal -->
-  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-dialog glass-panel-modal">
-      <!-- Modal Header -->
+  <!-- Модальное окно: График и история цен -->
+  <div class="modal-backdrop hidden" id="historyModal">
+    <div class="modal-dialog modal-wide">
       <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="modal-status-badge" id="modalStatusBadge">Active</div>
-          <h2 class="modal-title" id="modalTitle">Product Details</h2>
-          <a id="modalProductUrl" href="#" target="_blank" rel="noopener noreferrer" class="modal-url-link">
-            <span>Visit store link</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-              <polyline points="15 3 21 3 21 9"></polyline>
-              <line x1="10" y1="14" x2="21" y2="3"></line>
-            </svg>
-          </a>
+        <div>
+          <div class="modal-meta-line">
+            <span class="badge-status active" id="modalProductStatus">● Активен</span>
+            <a href="#" target="_blank" rel="noopener noreferrer" class="link-store" id="modalProductStoreLink">
+              <span>Открыть в магазине</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+          </div>
+          <h3 class="modal-title" id="historyModalTitle">История цены</h3>
         </div>
-        <div class="modal-header-actions">
-          <button id="btnModalScrapeNow" class="btn btn-secondary btn-sm" title="Refresh Price Now">
-            <svg class="btn-icon sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-            </svg>
-            <span>Update Now</span>
+
+        <div class="modal-actions">
+          <button id="btnModalScrapeNow" class="btn btn-secondary btn-sm" title="Запустить проверку цены прямо сейчас">
+            <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            <span>Проверить сейчас</span>
           </button>
-          <button id="btnCloseModal" class="btn-close-modal" aria-label="Close dialog">&times;</button>
+          <button class="modal-close-btn" id="btnCloseHistoryModal">&times;</button>
         </div>
       </div>
 
-      <!-- Modal Body -->
-      <div class="modal-body custom-scroll">
-        <!-- Quick Summary Bar -->
-        <div class="modal-summary-grid">
-          <div class="summary-metric">
-            <span class="metric-caption">Current Price</span>
-            <span class="metric-val highlight-val" id="modalCurrentPrice">--</span>
+      <div class="modal-body">
+        <!-- Сводка показателей -->
+        <div class="analytics-row">
+          <div class="metric-card">
+            <span class="m-label">Текущая цена</span>
+            <span class="m-val" id="detailCurrentPrice">--</span>
           </div>
-          <div class="summary-metric">
-            <span class="metric-caption">Target Price</span>
-            <span class="metric-val" id="modalTargetPrice">--</span>
+          <div class="metric-card">
+            <span class="m-label">Желаемая цена</span>
+            <span class="m-val" id="detailTargetPrice">--</span>
           </div>
-          <div class="summary-metric">
-            <span class="metric-caption">Lowest Seen</span>
-            <span class="metric-val text-green" id="modalMinPrice">--</span>
+          <div class="metric-card">
+            <span class="m-label">Минимум</span>
+            <span class="m-val font-green" id="detailMinPrice">--</span>
           </div>
-          <div class="summary-metric">
-            <span class="metric-caption">Highest Seen</span>
-            <span class="metric-val text-red" id="modalMaxPrice">--</span>
+          <div class="metric-card">
+            <span class="m-label">Максимум</span>
+            <span class="m-val font-red" id="detailMaxPrice">--</span>
           </div>
-          <div class="summary-metric">
-            <span class="metric-caption">Average Price</span>
-            <span class="metric-val" id="modalAvgPrice">--</span>
+          <div class="metric-card">
+            <span class="m-label">Средняя цена</span>
+            <span class="m-val" id="detailAvgPrice">--</span>
           </div>
-          <div class="summary-metric">
-            <span class="metric-caption">Price Trend</span>
-            <span class="metric-val trend-val" id="modalTrend">--</span>
-          </div>
-        </div>
-
-        <!-- Price Chart Section -->
-        <div class="modal-chart-section">
-          <div class="section-subheading">
-            <div class="subheading-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              <span>Price Trajectory &amp; Historical Chart</span>
-            </div>
-            <button id="btnRefreshChart" class="btn-ghost btn-sm" title="Reload Chart Image">Refresh Chart</button>
-          </div>
-          <div class="chart-container" id="chartWrapper">
-            <div class="chart-loading-spinner" id="chartLoader">
-              <div class="spinner"></div>
-              <span>Rendering analytics plot...</span>
-            </div>
-            <img id="modalChartImg" class="chart-image hidden" alt="Product Price History Chart" />
-            <div id="chartEmptyMessage" class="chart-placeholder hidden">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="8" y1="12" x2="16" y2="12"/>
-              </svg>
-              <p>At least 2 price recordings are needed to generate historical chart visualization.</p>
-            </div>
+          <div class="metric-card">
+            <span class="m-label">Тренд</span>
+            <span class="m-val" id="detailTrend">--</span>
           </div>
         </div>
 
-        <!-- History Records Table -->
-        <div class="modal-table-section">
-          <div class="section-subheading">
-            <div class="subheading-left">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 14 14"></polyline>
-              </svg>
-              <span>Scrape Timeline Logs</span>
-            </div>
-            <span class="table-count-badge" id="modalHistoryCount">0 points recorded</span>
+        <!-- Интерактивный SVG график -->
+        <div class="chart-box">
+          <div class="chart-header">
+            <span class="chart-caption">График динамики цены</span>
+            <span class="chart-records-count" id="detailRecordCount">0 записей</span>
           </div>
+          <div class="chart-stage" id="svgChartStage">
+            <!-- Векторный график строится в app.js -->
+          </div>
+        </div>
 
-          <div class="table-responsive">
+        <!-- Таблица записей проверок -->
+        <div class="history-block">
+          <h4 class="history-caption">Журнал проверок цены</h4>
+          <div class="history-table-wrap">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Relative</th>
-                  <th>Recorded Price</th>
-                  <th>Change</th>
+                  <th>Дата и время</th>
+                  <th>Прошло</th>
+                  <th>Зафиксированная цена</th>
+                  <th>Изменение</th>
                 </tr>
               </thead>
-              <tbody id="modalHistoryBody">
-                <!-- Dynamically populated rows -->
+              <tbody id="historyTableBody">
+                <!-- Заполняется в app.js -->
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- CSS Selector Info -->
-        <div class="selector-meta-footer">
-          <span class="meta-label">CSS Selector Used:</span>
-          <code class="meta-code" id="modalCssSelector">--</code>
+        <div class="modal-footer-info">
+          <span>Селектор элемента: <code id="detailSelectorCode">--</code></span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification Stack -->
-  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+  <!-- Всплывающие уведомления (Toasts) -->
+  <div class="toast-stack" id="toastStack"></div>
 
-  <!-- Application Script -->
-  <script src="app.js"></script>
+  <!-- Футер -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-meta">
+        <strong>Price Tracker</strong>
+        <span class="dot">•</span>
+        <span>TUKE FEI • Семестровый проект (Milestone 1 MVP)</span>
+      </div>
+      <div class="footer-links">
+        <a href="/docs" target="_blank" rel="noopener noreferrer">Swagger API</a>
+        <a href="#products-section">Наверх ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=52"></script>
 </body>
 </html>

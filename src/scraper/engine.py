@@ -7,9 +7,23 @@ import httpx
 from bs4 import BeautifulSoup
 
 from src.config import settings
-from src.scraper.selectors import extract_price
+from src.scraper.selectors import extract_currency, extract_price
 
 logger = logging.getLogger(__name__)
+
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9,sk;q=0.8,cs;q=0.7",
+    "Sec-Ch-Ua": '"Chromium";v="124", "Google Chrome";v="124"',
+    "Sec-Ch-Ua-Mobile": "?0",
+    "Sec-Ch-Ua-Platform": '"Windows"',
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Upgrade-Insecure-Requests": "1",
+}
 
 
 @dataclass
@@ -28,14 +42,14 @@ async def scrape_price(url: str, css_selector: str, currency: str = "€") -> Sc
     """Scrape price from a URL using CSS selector."""
     start_time = time.monotonic()
     try:
+        headers = dict(BROWSER_HEADERS)
+        if settings.user_agent and settings.user_agent != "PriceTracker/1.0 (Educational Project)":
+            headers["User-Agent"] = settings.user_agent
+
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(settings.request_timeout_seconds),
             follow_redirects=True,
-            headers={
-                "User-Agent": settings.user_agent,
-                "Accept": "text/html,application/xhtml+xml",
-                "Accept-Language": "en-US,en;q=0.9,sk;q=0.8",
-            },
+            headers=headers,
         ) as client:
             response = await client.get(url)
             response.raise_for_status()
@@ -63,11 +77,14 @@ async def scrape_price(url: str, css_selector: str, currency: str = "€") -> Sc
                 raw_text=raw_text,
             )
 
-        logger.info("Scraped %s: %.2f %s", url, price, currency)
+        detected_currency = extract_currency(raw_text, default=currency or "€")
+        final_currency = detected_currency if (currency == "€" or not currency) else currency
+
+        logger.info("Scraped %s: %.2f %s", url, price, final_currency)
         return ScrapeResult(
             success=True,
             price=price,
-            currency=currency,
+            currency=final_currency,
             response_time_ms=elapsed_ms,
             raw_text=raw_text,
         )

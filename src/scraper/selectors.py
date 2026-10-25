@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 
 # Common CSS selectors mapped by domain/hostname patterns
 COMMON_SELECTORS: dict[str, str] = {
+    "books.toscrape.com": "p.price_color",
     "alza.sk": ".price-box__price",
     "alza.cz": ".price-box__price",
     "mall.sk": ".pro-price-current",
@@ -21,6 +22,25 @@ COMMON_SELECTORS: dict[str, str] = {
     "amazon.co.uk": ".a-price .a-offscreen",
     "ebay.com": ".x-price-primary .ux-textspans",
 }
+
+
+def extract_currency(text: str, default: str = "€") -> str:
+    """Extract currency symbol from raw text."""
+    if not text or not isinstance(text, str):
+        return default
+    if "€" in text or "EUR" in text:
+        return "€"
+    if "£" in text or "GBP" in text:
+        return "£"
+    if "$" in text or "USD" in text:
+        return "$"
+    if "Kč" in text or "CZK" in text:
+        return "Kč"
+    if "zł" in text or "PLN" in text:
+        return "zł"
+    if "CHF" in text:
+        return "CHF"
+    return default
 
 
 def extract_price(text: str) -> float | None:
