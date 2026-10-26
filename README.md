@@ -1,9 +1,9 @@
 # 🏷️ Price Tracker
 
 **Študent:** Yaroslav Zadarnovskyi  
-**Predmet:** Programovanie v Pythone — Fakulta elektrotechniky a informatiky TUKE  
+**Predmet:** Programovanie v Pythone - Fakulta elektrotechniky a informatiky TUKE  
 **Akademický rok:** 2025/2026  
-**Etapa:** Milestone 1 — MVP (6. týždeň semestra, 30 bodov)  
+**Etapa:** Milestone 1 - MVP (6. týždeň semestra, 30 bodov)  
 
 Automatizovaný systém na sledovanie, archiváciu a analýzu cien tovarov z e-shopov s webovým dashboardom a CLI.
 
@@ -11,7 +11,7 @@ Automatizovaný systém na sledovanie, archiváciu a analýzu cien tovarov z e-s
 
 ## Krátky popis / Short description
 
-**Price Tracker** je modulárna webová a konzolová (CLI) aplikácia v jazyku Python, ktorá automatizovane monitoruje cenový vývoj tovarov na internetových obchodoch. Používateľ zadá odkaz na produkt a CSS selektor pre cenovku — systém v pravidelných intervaloch na pozadí (alebo na vyžiadanie) asynchrónne sťahuje HTML stránku, extrahuje a normalizuje cenu, ukladá históriu do SQLite databázy a prehľadne ju vizualizuje cez webový dashboard so štatistikami a interaktívnymi grafmi.
+**Price Tracker** je modulárna webová a konzolová (CLI) aplikácia v jazyku Python, ktorá automatizovane monitoruje cenový vývoj tovarov na internetových obchodoch. Používateľ zadá odkaz na produkt a CSS selektor pre cenovku - systém v pravidelných intervaloch na pozadí (alebo na vyžiadanie) asynchrónne sťahuje HTML stránku, extrahuje a normalizuje cenu, ukladá históriu do SQLite databázy a prehľadne ju vizualizuje cez webový dashboard so štatistikami a interaktívnymi grafmi.
 
 ---
 
@@ -27,20 +27,20 @@ Ceny tovarov na e-shopoch (Alza, Nay, Heureka, špecializované kníhkupectvá �
 
 ---
 
-## Aktuálne funkcie / Current functionality (Milestone 1 — MVP)
+## Aktuálne funkcie / Current functionality (Milestone 1 - MVP)
 
 V rámci prvej funkčnej verzie (MVP) je vytvorený kompletne spustiteľný projekt spájajúci backend, relačnú databázu, scraping engine, plánovač, CLI aj webové rozhranie:
 
-- ➕ **Pridanie tovaru** — zadanie URL adresy, CSS selektora ceny, voliteľného názvu tovaru a cieľovej sumy (target price).
-- 🔍 **Okamžitá kontrola cien** — možnosť spustiť okamžitý scraping jedného tovaru («Skontrolovať») alebo všetkých tovarov naraz («Aktualizovať všetko»).
-- 📋 **Prehľad tovarov** — zobrazenie sledovaných položiek s prepínaním medzi modernými kartami produktov a kompaktnou tabuľkou.
-- 📈 **Graf a história cien** — modálne okno s interaktívnym vektorovým **SVG grafom**, štatistikami (aktuálna, cieľová, minimálna, maximálna, priemerná cena, trend) a podrobným protokolom meraní s farebnou zmenou (▲ / ▼).
-- 🧪 **Sandbox (Test parsovania)** — interaktívny testovací panel na okamžité overenie funkčnosti selektora na zadanej URL bez ukladania do databázy (s prednastavenými ukážkami pre BooksToScrape, Alza.sk, Heureka.sk, Nay.sk).
-- ⏸ **Pozastavenie a obnovenie** — možnosť dočasne pozastaviť monitorovanie tovaru a neskôr ho znovu aktivovať.
-- 🗑 **Zmazanie tovaru** — trvalé odstránenie tovaru spolu s jeho historickými záznamami (kaskádové mazanie).
-- 🤖 **Automatický periodický scraping na pozadí** — integrovaný plánovač (APScheduler), ktorý počas behu servera v konfigurovateľnom intervale (predvolene každých 60 minút) na pozadí kontroluje všetky aktívne tovary.
-- 💻 **Konzolové rozhranie (CLI)** — plnohodnotné ovládanie aplikácie cez príkazový riadok bez nutnosti otvárať prehliadač (`server`, `add`, `list`, `test`, `scrape`).
-- 🧪 **Automatické testovanie** — sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť parsovania rôznych formátov cien a mien.
+- ➕ **Pridanie tovaru** - zadanie URL adresy, CSS selektora ceny, voliteľného názvu tovaru a cieľovej sumy (target price).
+- 🔍 **Okamžitá kontrola cien** - možnosť spustiť okamžitý scraping jedného tovaru («Skontrolovať») alebo všetkých tovarov naraz («Aktualizovať všetko»).
+- 📋 **Prehľad tovarov** - zobrazenie sledovaných položiek s prepínaním medzi modernými kartami produktov a kompaktnou tabuľkou.
+- 📈 **Graf a história cien** - modálne okno s interaktívnym vektorovým **SVG grafom**, štatistikami (aktuálna, cieľová, minimálna, maximálna, priemerná cena, trend) a podrobným protokolom meraní s farebnou zmenou (▲ / ▼).
+- 🧪 **Sandbox (Test parsovania)** - interaktívny testovací panel na okamžité overenie funkčnosti selektora na zadanej URL bez ukladania do databázy (s prednastavenými ukážkami pre BooksToScrape, Alza.sk, Heureka.sk, Nay.sk).
+- ⏸ **Pozastavenie a obnovenie** - možnosť dočasne pozastaviť monitorovanie tovaru a neskôr ho znovu aktivovať.
+- 🗑 **Zmazanie tovaru** - trvalé odstránenie tovaru spolu s jeho historickými záznamami (kaskádové mazanie).
+- 🤖 **Automatický periodický scraping na pozadí** - integrovaný plánovač (APScheduler), ktorý počas behu servera v konfigurovateľnom intervale (predvolene každých 60 minút) na pozadí kontroluje všetky aktívne tovary.
+- 💻 **Konzolové rozhranie (CLI)** - plnohodnotné ovládanie aplikácie cez príkazový riadok bez nutnosti otvárať prehliadač (`server`, `add`, `list`, `test`, `scrape`).
+- 🧪 **Automatické testovanie** - sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť parsovania rôznych formátov cien a mien.
 
 ---
 
@@ -48,12 +48,12 @@ V rámci prvej funkčnej verzie (MVP) je vytvorený kompletne spustiteľný proj
 
 Do finálneho odovzdania (11.–13. týždeň) je naplánované doplniť:
 
-- 📲 **Automatické notifikácie (Telegram / E-mail)** — odosielanie upozornení v reálnom čase, keď cena tovaru klesne na alebo pod hodnotu `target_price`.
-- 📊 **Dátová analýza cez pandas** — výpočet volatility cien, dlhodobých trendov a odhaľovanie umelo nafúknutých zliav.
-- 📉 **Generovanie a export grafov cez matplotlib** — backendové generovanie statických grafov do formátu PNG s možnosťou stiahnutia.
-- 📁 **Export dát (CSV / JSON)** — možnosť exportovať kompletnú históriu meraní pre ďalšie spracovanie.
-- 🌐 **Podpora pre JavaScript weby** — integrácia Playwright / headless prehliadača pre stránky, ktorých obsah sa generuje dynamicky cez JS.
-- 📑 **Kompletná technická dokumentácia v PDF** — vypracovanie správy podľa osnovy predmetu (10–15 strán).
+- 📲 **Automatické notifikácie (Telegram / E-mail)** - odosielanie upozornení v reálnom čase, keď cena tovaru klesne na alebo pod hodnotu `target_price`.
+- 📊 **Dátová analýza cez pandas** - výpočet volatility cien, dlhodobých trendov a odhaľovanie umelo nafúknutých zliav.
+- 📉 **Generovanie a export grafov cez matplotlib** - backendové generovanie statických grafov do formátu PNG s možnosťou stiahnutia.
+- 📁 **Export dát (CSV / JSON)** - možnosť exportovať kompletnú históriu meraní pre ďalšie spracovanie.
+- 🌐 **Podpora pre JavaScript weby** - integrácia Playwright / headless prehliadača pre stránky, ktorých obsah sa generuje dynamicky cez JS.
+- 📑 **Kompletná technická dokumentácia v PDF** - vypracovanie správy podľa osnovy predmetu (10–15 strán).
 
 ---
 
