@@ -1092,6 +1092,8 @@
   function init() {
     setupEvents();
     fetchProducts();
+    // Фоновое обновление отображения каждые 30 секунд
+    setInterval(fetchProducts, 30000);
   }
 
   if (document.readyState === 'loading') {
