@@ -2,7 +2,7 @@
 
 **Študent:** Yaroslav Zadarnovskyi  
 **Predmet:** Programovanie v Pythone - Fakulta elektrotechniky a informatiky TUKE  
-**Akademický rok:** 2025/2026  
+**Akademický rok:** 2026/2027
 **Etapa:** Milestone 1 - MVP (6. týždeň semestra, 30 bodov)  
 
 Automatizovaný systém na sledovanie, archiváciu a analýzu cien tovarov z e-shopov s webovým dashboardom a CLI.

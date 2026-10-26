@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="sk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Price Tracker — Мониторинг цен интернет-магазинов</title>
+  <title>Price Tracker — Monitorovanie cien v e-shopoch</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=52">
+  <link rel="stylesheet" href="style.css?v=53">
 </head>
 <body>
 
-  <!-- Верхняя панель (Header) -->
+  <!-- Horný navigačný panel (Header) -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -22,13 +22,13 @@
         </div>
         <div class="brand-info">
           <span class="brand-title">Price Tracker</span>
-          <span class="brand-tag">TUKE FEI • Семестровый проект</span>
+          <span class="brand-tag">TUKE FEI • Semestrálny projekt</span>
         </div>
       </div>
 
       <nav class="nav-menu">
-        <a href="#products-section" class="nav-item active">Товары</a>
-        <a href="#sandbox-section" class="nav-item">Тест парсера</a>
+        <a href="#products-section" class="nav-item active">Produkty</a>
+        <a href="#sandbox-section" class="nav-item">Test parsera</a>
         <a href="/docs" target="_blank" rel="noopener noreferrer" class="nav-item nav-external">
           <span>Swagger API</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -36,29 +36,29 @@
       </nav>
 
       <div class="topbar-actions">
-        <button id="btnScrapeAll" class="btn btn-secondary" title="Запустить проверку цен для всех активных товаров">
+        <button id="btnScrapeAll" class="btn btn-secondary" title="Spustiť kontrolu cien pre všetky aktívne produkty">
           <svg class="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
-          <span>Обновить все</span>
+          <span>Aktualizovať všetko</span>
         </button>
         <button id="btnOpenAddModal" class="btn btn-primary">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>Добавить товар</span>
+          <span>Pridať produkt</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Основная рабочая область -->
+  <!-- Hlavná pracovná oblasť -->
   <main class="page-container">
 
-    <!-- Сводная строка ключевых показателей -->
-    <section class="stats-strip" aria-label="Сводка системы">
+    <!-- Súhrnná lišta kľúčových ukazovateľov -->
+    <section class="stats-strip" aria-label="Súhrn systému">
       <div class="stat-col">
         <div class="stat-head">
-          <span class="stat-caption">Всего товаров</span>
-          <div class="stat-icon-wrap" title="База отслеживаемых товаров">
+          <span class="stat-caption">Celkovo produktov</span>
+          <div class="stat-icon-wrap" title="Databáza sledovaných tovarov">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
               <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -68,14 +68,14 @@
         </div>
         <div class="stat-val-row">
           <span class="stat-num" id="statTotalProducts">0</span>
-          <span class="stat-sub">в базе</span>
+          <span class="stat-sub">v databáze</span>
         </div>
       </div>
 
       <div class="stat-col">
         <div class="stat-head">
-          <span class="stat-caption">Активный мониторинг</span>
-          <div class="stat-icon-wrap font-green" title="Мониторинг запущен">
+          <span class="stat-caption">Aktívny monitoring</span>
+          <div class="stat-icon-wrap font-green" title="Monitoring je spustený">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
             </svg>
@@ -89,8 +89,8 @@
 
       <div class="stat-col">
         <div class="stat-head">
-          <span class="stat-caption">Проверок сегодня</span>
-          <div class="stat-icon-wrap" title="Запросы к магазинам">
+          <span class="stat-caption">Dnešné kontroly</span>
+          <div class="stat-icon-wrap" title="Odoslané HTTP požiadavky k e-shopom">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
@@ -98,14 +98,14 @@
         </div>
         <div class="stat-val-row">
           <span class="stat-num" id="statTrackedToday">0</span>
-          <span class="stat-sub">запросов</span>
+          <span class="stat-sub">požiadaviek</span>
         </div>
       </div>
 
       <div class="stat-col">
         <div class="stat-head">
-          <span class="stat-caption">Ниже целевой цены</span>
-          <div class="stat-icon-wrap font-amber" title="Товары со сниженной ценой">
+          <span class="stat-caption">Pod cieľovou cenou</span>
+          <div class="stat-icon-wrap font-amber" title="Produkty so splnenou zľavou">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
               <line x1="7" y1="7" x2="7.01" y2="7"/>
@@ -114,139 +114,140 @@
         </div>
         <div class="stat-val-row">
           <span class="stat-num" id="statTargetsReached">0</span>
-          <span class="stat-sub font-amber">скидок</span>
+          <span class="stat-sub font-amber">zliav</span>
         </div>
       </div>
     </section>
 
-    <!-- Секция: Список товаров -->
+    <!-- Sekcia: Zoznam produktov -->
     <section class="content-block" id="products-section">
-      <!-- Панель фильтров и поиска -->
+      <!-- Nástrojová lišta filtrov a vyhľadávania -->
       <div class="toolbar">
         <div class="toolbar-left">
           <div class="search-field">
             <svg class="search-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию или ссылке...">
+            <input type="text" id="searchInput" class="search-input" placeholder="Hľadať podľa názvu alebo URL...">
             <button id="btnClearSearch" class="search-clear hidden">&times;</button>
           </div>
 
           <div class="filter-tabs">
-            <button class="filter-btn active" data-filter="all">Все товары</button>
-            <button class="filter-btn" data-filter="active">Активные</button>
-            <button class="filter-btn" data-filter="target">Подешевели</button>
-            <button class="filter-btn" data-filter="paused">На паузе</button>
+            <button class="filter-btn active" data-filter="all">Všetky produkty</button>
+            <button class="filter-btn" data-filter="active">Aktívne</button>
+            <button class="filter-btn" data-filter="target">Zľavnené</button>
+            <button class="filter-btn" data-filter="paused">Pozastavené</button>
           </div>
         </div>
 
         <div class="toolbar-right">
           <div class="view-switch">
-            <button id="btnViewCards" class="view-switch-btn active" title="Карточки">
+            <button id="btnViewCards" class="view-switch-btn active" title="Zobrazenie kariet">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             </button>
-            <button id="btnViewTable" class="view-switch-btn" title="Таблица">
+            <button id="btnViewTable" class="view-switch-btn" title="Zobrazenie tabuľky">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Сетка карточек товаров -->
+      <!-- Mriežka kariet produktov -->
       <div class="cards-grid" id="productGrid">
-        <!-- Заполняется через JS -->
+        <!-- Vykresľuje sa cez JavaScript -->
       </div>
 
-      <!-- Табличный вид -->
+      <!-- Tabuľkový pohľad -->
       <div class="table-card hidden" id="tableCard">
         <table class="items-table">
           <thead>
             <tr>
-              <th>Товар</th>
-              <th>Селектор цены</th>
-              <th>Текущая цена</th>
-              <th>Цель</th>
-              <th>Статус</th>
-              <th>Обновлено</th>
-              <th style="text-align: right;">Действия</th>
+              <th>Produkt</th>
+              <th>CSS Selektor ceny</th>
+              <th>Aktuálna cena</th>
+              <th>Cieľ</th>
+              <th>Stav</th>
+              <th>Aktualizované</th>
+              <th style="text-align: right;">Akcie</th>
             </tr>
           </thead>
           <tbody id="productsTableBody">
-            <!-- Заполняется через JS -->
+            <!-- Vykresľuje sa cez JavaScript -->
           </tbody>
         </table>
       </div>
 
-      <!-- Состояние: список пуст -->
+      <!-- Prázdny stav -->
       <div class="empty-box hidden" id="emptyState">
         <div class="empty-icon-wrap">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
           </svg>
         </div>
-        <h3 class="empty-heading">Список отслеживания пуст</h3>
-        <p class="empty-text">Добавьте первый товар: вставьте ссылку на интернет-магазин и CSS-селектор элемента цены.</p>
-        <button id="btnEmptyAdd" class="btn btn-primary">Добавить первый товар</button>
+        <h3 class="empty-heading">Zoznam sledovaných produktov je prázdny</h3>
+        <p class="empty-text">Pridajte prvý produkt: vložte odkaz na e-shop a CSS selektor prvku s cenovkou.</p>
+        <button id="btnEmptyAdd" class="btn btn-primary">Pridať prvý produkt</button>
       </div>
     </section>
 
-    <!-- Секция: Интерактивный тест парсера (Sandbox) -->
+    <!-- Sekcia: Interaktívny test parsera (Sandbox) -->
     <section class="content-block" id="sandbox-section">
       <div class="sandbox-panel">
         <div class="panel-header">
           <div>
-            <h3 class="panel-title">Тестирование парсера (Sandbox)</h3>
-            <p class="panel-desc">Быстрая проверка работы селектора без сохранения товара в базу данных. Парсер отправит HTTP-запрос, извлечёт значение и покажет результат.</p>
+            <h3 class="panel-title">Testovanie parsera (Sandbox)</h3>
+            <p class="panel-desc">Rýchle overenie funkčnosti CSS selektora bez uloženia produktu do databázy. Parser odošle HTTP požiadavku, extrahuje hodnotu a zobrazí výsledok.</p>
           </div>
           
           <div class="quick-examples">
-            <span class="examples-title">Примеры для теста:</span>
-            <button type="button" class="example-chip" data-preset="book">BooksToScrape (Книга)</button>
+            <span class="examples-title">Príklady na test:</span>
+            <button type="button" class="example-chip" data-preset="book">BooksToScrape (Kniha)</button>
             <button type="button" class="example-chip" data-preset="alza">Alza.sk (.price-box__price)</button>
             <button type="button" class="example-chip" data-preset="heureka">Heureka.sk (.c-product-price__current)</button>
+            <button type="button" class="example-chip" data-preset="nay">Nay.sk (.price-main)</button>
           </div>
         </div>
 
         <form id="sandboxForm" class="sandbox-form">
           <div class="sandbox-row">
             <div class="input-field flex-3">
-              <label for="sandboxUrl">URL страницы товара</label>
+              <label for="sandboxUrl">URL adresa stránky produktu</label>
               <input type="url" id="sandboxUrl" placeholder="https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" required>
             </div>
 
             <div class="input-field flex-2">
-              <label for="sandboxSelector">CSS-селектор элемента с ценой</label>
+              <label for="sandboxSelector">CSS selektor prvku s cenou</label>
               <input type="text" id="sandboxSelector" class="font-mono" placeholder="p.price_color" required>
             </div>
 
             <button type="submit" id="btnRunSandbox" class="btn btn-primary btn-sandbox-run">
-              <span>Проверить парсинг</span>
+              <span>Otestovať parsovanie</span>
             </button>
           </div>
         </form>
 
-        <!-- Блок вывода результатов теста -->
+        <!-- Blok výstupu výsledkov testu -->
         <div class="sandbox-output" id="sandboxOutput">
-          <span class="output-placeholder">Введите URL и CSS-селектор, затем нажмите «Проверить парсинг»</span>
+          <span class="output-placeholder">Zadajte URL a CSS selektor a kliknite na «Otestovať parsovanie»</span>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Модальное окно: Добавление товара -->
+  <!-- Modálne okno: Pridanie produktu -->
   <div class="modal-backdrop hidden" id="addModal">
     <div class="modal-dialog">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Новый товар для отслеживания</h3>
-          <p class="modal-subtitle">Сервер будет периодически проверять цену и сохранять историю</p>
+          <h3 class="modal-title">Nový produkt na sledovanie</h3>
+          <p class="modal-subtitle">Server bude pravidelne kontrolovať cenu a zaznamenávať históriu</p>
         </div>
         <button class="modal-close-btn" id="btnCloseAddModal">&times;</button>
       </div>
 
       <form id="addForm" class="modal-form">
-        <!-- Готовые пресеты -->
+        <!-- Predpripravené šablóny -->
         <div class="presets-bar">
-          <span class="presets-label">Готовые пресеты:</span>
+          <span class="presets-label">Predpripravené šablóny:</span>
           <button type="button" class="preset-tag" data-preset="book">BooksToScrape</button>
           <button type="button" class="preset-tag" data-preset="alza">Alza.sk</button>
           <button type="button" class="preset-tag" data-preset="heureka">Heureka.sk</button>
@@ -254,35 +255,35 @@
         </div>
 
         <div class="form-group">
-          <label for="inputUrl">URL страницы товара <span class="req">*</span></label>
+          <label for="inputUrl">URL adresa stránky produktu <span class="req">*</span></label>
           <input type="url" id="inputUrl" placeholder="https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" required>
         </div>
 
         <div class="form-group">
-          <label for="inputSelector">CSS-селектор цены <span class="req">*</span></label>
+          <label for="inputSelector">CSS selektor ceny <span class="req">*</span></label>
           <div class="input-with-button">
             <input type="text" id="inputSelector" class="font-mono" placeholder="p.price_color" required>
-            <button type="button" id="btnTestInModal" class="btn btn-secondary btn-sm">Проверить</button>
+            <button type="button" id="btnTestInModal" class="btn btn-secondary btn-sm">Overiť</button>
           </div>
-          <span class="input-hint">Например: <code>p.price_color</code> или <code>.price-box__price</code></span>
+          <span class="input-hint">Napríklad: <code>p.price_color</code> alebo <code>.price-box__price</code></span>
         </div>
 
-        <!-- Превью теста внутри формы -->
+        <!-- Ukážka testu vnútri formulára -->
         <div class="inline-test-box hidden" id="modalTestResult"></div>
 
         <div class="form-row">
           <div class="form-group flex-2">
-            <label for="inputName">Название товара (опционально)</label>
-            <input type="text" id="inputName" placeholder="Например: Книга A Light in the Attic">
+            <label for="inputName">Názov produktu (voliteľné)</label>
+            <input type="text" id="inputName" placeholder="Napríklad: Kniha A Light in the Attic">
           </div>
 
           <div class="form-group flex-1">
-            <label for="inputTarget">Желаемая цена</label>
+            <label for="inputTarget">Cieľová cena</label>
             <input type="number" id="inputTarget" step="0.01" min="0" placeholder="50.00">
           </div>
 
           <div class="form-group flex-1">
-            <label for="selectCurrency">Валюта</label>
+            <label for="selectCurrency">Mena</label>
             <select id="selectCurrency">
               <option value="€">EUR (€)</option>
               <option value="£" selected>GBP (£)</option>
@@ -293,122 +294,122 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="btnCancelAdd">Отмена</button>
-          <button type="submit" class="btn btn-primary" id="btnSubmitAdd">Сохранить товар</button>
+          <button type="button" class="btn btn-secondary" id="btnCancelAdd">Zrušiť</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitAdd">Uložiť produkt</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Модальное окно: График и история цен -->
+  <!-- Modálne okno: Graf a história cien -->
   <div class="modal-backdrop hidden" id="historyModal">
     <div class="modal-dialog modal-wide">
       <div class="modal-header">
         <div>
           <div class="modal-meta-line">
-            <span class="badge-status active" id="modalProductStatus">● Активен</span>
+            <span class="badge-status active" id="modalProductStatus">● Aktívny</span>
             <a href="#" target="_blank" rel="noopener noreferrer" class="link-store" id="modalProductStoreLink">
-              <span>Открыть в магазине</span>
+              <span>Otvoriť v obchode</span>
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>
             </a>
           </div>
-          <h3 class="modal-title" id="historyModalTitle">История цены</h3>
+          <h3 class="modal-title" id="historyModalTitle">História ceny</h3>
         </div>
 
         <div class="modal-actions">
-          <button id="btnModalScrapeNow" class="btn btn-secondary btn-sm" title="Запустить проверку цены прямо сейчас">
+          <button id="btnModalScrapeNow" class="btn btn-secondary btn-sm" title="Spustiť kontrolu ceny teraz">
             <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            <span>Проверить сейчас</span>
+            <span>Skontrolovať teraz</span>
           </button>
           <button class="modal-close-btn" id="btnCloseHistoryModal">&times;</button>
         </div>
       </div>
 
       <div class="modal-body">
-        <!-- Сводка показателей -->
+        <!-- Prehľad ukazovateľov -->
         <div class="analytics-row">
           <div class="metric-card">
-            <span class="m-label">Текущая цена</span>
+            <span class="m-label">Aktuálna cena</span>
             <span class="m-val" id="detailCurrentPrice">--</span>
           </div>
           <div class="metric-card">
-            <span class="m-label">Желаемая цена</span>
+            <span class="m-label">Cieľová cena</span>
             <span class="m-val" id="detailTargetPrice">--</span>
           </div>
           <div class="metric-card">
-            <span class="m-label">Минимум</span>
+            <span class="m-label">Minimum</span>
             <span class="m-val font-green" id="detailMinPrice">--</span>
           </div>
           <div class="metric-card">
-            <span class="m-label">Максимум</span>
+            <span class="m-label">Maximum</span>
             <span class="m-val font-red" id="detailMaxPrice">--</span>
           </div>
           <div class="metric-card">
-            <span class="m-label">Средняя цена</span>
+            <span class="m-label">Priemerná cena</span>
             <span class="m-val" id="detailAvgPrice">--</span>
           </div>
           <div class="metric-card">
-            <span class="m-label">Тренд</span>
+            <span class="m-label">Trend</span>
             <span class="m-val" id="detailTrend">--</span>
           </div>
         </div>
 
-        <!-- Интерактивный SVG график -->
+        <!-- Interaktívny SVG graf -->
         <div class="chart-box">
           <div class="chart-header">
-            <span class="chart-caption">График динамики цены</span>
-            <span class="chart-records-count" id="detailRecordCount">0 записей</span>
+            <span class="chart-caption">Graf vývoja ceny</span>
+            <span class="chart-records-count" id="detailRecordCount">0 záznamov</span>
           </div>
           <div class="chart-stage" id="svgChartStage">
-            <!-- Векторный график строится в app.js -->
+            <!-- Vektorový graf sa generuje cez app.js -->
           </div>
         </div>
 
-        <!-- Таблица записей проверок -->
+        <!-- Tabuľka záznamov overení -->
         <div class="history-block">
-          <h4 class="history-caption">Журнал проверок цены</h4>
+          <h4 class="history-caption">Záznam overení cien</h4>
           <div class="history-table-wrap">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th>Дата и время</th>
-                  <th>Прошло</th>
-                  <th>Зафиксированная цена</th>
-                  <th>Изменение</th>
+                  <th>Dátum a čas</th>
+                  <th>Pred časom</th>
+                  <th>Zaznamenaná cena</th>
+                  <th>Zmena</th>
                 </tr>
               </thead>
               <tbody id="historyTableBody">
-                <!-- Заполняется в app.js -->
+                <!-- Vypĺňa sa cez app.js -->
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="modal-footer-info">
-          <span>Селектор элемента: <code id="detailSelectorCode">--</code></span>
+          <span>CSS selektor prvku: <code id="detailSelectorCode">--</code></span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Всплывающие уведомления (Toasts) -->
+  <!-- Vyskakujúce oznámenia (Toasts) -->
   <div class="toast-stack" id="toastStack"></div>
 
-  <!-- Футер -->
+  <!-- Pätička (Footer) -->
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-meta">
         <strong>Price Tracker</strong>
         <span class="dot">•</span>
-        <span>TUKE FEI • Семестровый проект (Milestone 1 MVP)</span>
+        <span>TUKE FEI • Semestrálny projekt (Milestone 1 MVP)</span>
       </div>
       <div class="footer-links">
         <a href="/docs" target="_blank" rel="noopener noreferrer">Swagger API</a>
-        <a href="#products-section">Наверх ↑</a>
+        <a href="#products-section">Hore ↑</a>
       </div>
     </div>
   </footer>
 
-  <script src="app.js?v=52"></script>
+  <script src="app.js?v=53"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 /**
  * Price Tracker — Frontend Controller
  * Handcrafted vanilla JavaScript for the TUKE FEI semester project dashboard.
- * Fully decoupled from backend, using standard REST API endpoints.
+ * Fully localized in Slovak.
  */
 
 (function () {
   'use strict';
 
   // ---------------------------------------------------------------------------
-  // 1. Application State
+  // 1. Stav aplikácie (Application State)
   // ---------------------------------------------------------------------------
   const state = {
     products: [],
@@ -20,7 +20,7 @@
   };
 
   // ---------------------------------------------------------------------------
-  // 2. Preset Test Targets
+  // 2. Prednastavené testovacie šablóny (Presets)
   // ---------------------------------------------------------------------------
   const PRESETS = {
     book: {
@@ -54,28 +54,28 @@
   };
 
   // ---------------------------------------------------------------------------
-  // 3. DOM Elements Cache
+  // 3. Cache DOM elementov
   // ---------------------------------------------------------------------------
   const el = {
-    // Header & Actions
+    // Hlavička a akcie
     btnScrapeAll: document.getElementById('btnScrapeAll'),
     btnOpenAddModal: document.getElementById('btnOpenAddModal'),
 
-    // Stats Strip
+    // Štatistická lišta
     statTotalProducts: document.getElementById('statTotalProducts'),
     statActiveProducts: document.getElementById('statActiveProducts'),
     statActiveRatio: document.getElementById('statActiveRatio'),
     statTrackedToday: document.getElementById('statTrackedToday'),
     statTargetsReached: document.getElementById('statTargetsReached'),
 
-    // Toolbar & Filters
+    // Nástrojová lišta a filtre
     searchInput: document.getElementById('searchInput'),
     btnClearSearch: document.getElementById('btnClearSearch'),
     filterBtns: document.querySelectorAll('.filter-btn'),
     btnViewCards: document.getElementById('btnViewCards'),
     btnViewTable: document.getElementById('btnViewTable'),
 
-    // Containers
+    // Kontajnery
     productGrid: document.getElementById('productGrid'),
     tableCard: document.getElementById('tableCard'),
     productsTableBody: document.getElementById('productsTableBody'),
@@ -90,7 +90,7 @@
     sandboxOutput: document.getElementById('sandboxOutput'),
     exampleChips: document.querySelectorAll('.example-chip'),
 
-    // Add Modal
+    // Modálne okno pridania tovaru
     addModal: document.getElementById('addModal'),
     btnCloseAddModal: document.getElementById('btnCloseAddModal'),
     btnCancelAdd: document.getElementById('btnCancelAdd'),
@@ -104,7 +104,7 @@
     modalTestResult: document.getElementById('modalTestResult'),
     presetTags: document.querySelectorAll('.preset-tag'),
 
-    // History Modal
+    // Modálne okno histórie cien
     historyModal: document.getElementById('historyModal'),
     btnCloseHistoryModal: document.getElementById('btnCloseHistoryModal'),
     historyModalTitle: document.getElementById('historyModalTitle'),
@@ -123,35 +123,35 @@
     historyTableBody: document.getElementById('historyTableBody'),
     detailSelectorCode: document.getElementById('detailSelectorCode'),
 
-    // Toasts
+    // Notifikácie (Toasts)
     toastStack: document.getElementById('toastStack'),
   };
 
   // ---------------------------------------------------------------------------
-  // 4. Utility Functions
+  // 4. Pomocné formátovacie funkcie
   // ---------------------------------------------------------------------------
   function formatPrice(price, currency = '€') {
     if (price === null || price === undefined || isNaN(price)) return '—';
     const num = Number(price);
-    return `${num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    return `${num.toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
   }
 
   function formatDate(dateStr) {
-    if (!dateStr) return 'Не проверялся';
+    if (!dateStr) return 'Zatiaľ nekontrolované';
     try {
       const date = new Date(dateStr);
-      if (isNaN(date.getTime())) return 'Недавно';
+      if (isNaN(date.getTime())) return 'Nedávno';
       const diffSecs = Math.floor((Date.now() - date.getTime()) / 1000);
-      if (diffSecs < 15) return 'Только что';
-      if (diffSecs < 60) return `${diffSecs} сек назад`;
+      if (diffSecs < 15) return 'Práve teraz';
+      if (diffSecs < 60) return `pred ${diffSecs} s`;
       const diffMins = Math.floor(diffSecs / 60);
-      if (diffMins < 60) return `${diffMins} мин назад`;
+      if (diffMins < 60) return `pred ${diffMins} min`;
       const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${diffHours} ч назад`;
+      if (diffHours < 24) return `pred ${diffHours} h`;
       const diffDays = Math.floor(diffHours / 24);
-      return `${diffDays} дн назад`;
+      return `pred ${diffDays} d`;
     } catch {
-      return 'Недавно';
+      return 'Nedávno';
     }
   }
 
@@ -161,7 +161,7 @@
       const parsed = new URL(url);
       return parsed.hostname.replace(/^www\./, '');
     } catch {
-      return 'веб-сайт';
+      return 'webová stránka';
     }
   }
 
@@ -193,7 +193,7 @@
     toast.innerHTML = `
       <span style="width:8px; height:8px; border-radius:50%; background:${dotColor}; flex-shrink:0;"></span>
       <div style="flex:1;">${escapeHtml(message)}</div>
-      <button style="background:transparent; border:none; color:var(--text-dim); font-size:1.1rem; cursor:pointer;" aria-label="Закрыть">&times;</button>
+      <button style="background:transparent; border:none; color:var(--text-dim); font-size:1.1rem; cursor:pointer;" aria-label="Zavrieť">&times;</button>
     `;
 
     el.toastStack.appendChild(toast);
@@ -209,7 +209,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Backend API Requests
+  // 5. Požiadavky na REST API
   // ---------------------------------------------------------------------------
   async function fetchProducts() {
     try {
@@ -221,7 +221,7 @@
       renderProductsView();
     } catch (err) {
       console.error('Fetch products error:', err);
-      showToast('Не удалось загрузить список товаров: ' + err.message, 'error');
+      showToast('Nepodarilo sa načítať zoznam produktov: ' + err.message, 'error');
     }
   }
 
@@ -235,10 +235,10 @@
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.detail || 'Ошибка сохранения товара');
+        throw new Error(errJson.detail || 'Chyba pri ukladaní produktu');
       }
 
-      showToast(`Товар "${payload.name}" успешно добавлен в отслеживание!`, 'success');
+      showToast(`Produkt "${payload.name}" bol úspešne pridaný do sledovania!`, 'success');
       closeAddModal();
       await fetchProducts();
     } catch (err) {
@@ -247,15 +247,15 @@
   }
 
   async function deleteProduct(productId, productName) {
-    if (!window.confirm(`Вы уверены, что хотите удалить товар "${productName}" из отслеживания?`)) {
+    if (!window.confirm(`Naozaj chcete natrvalo odstrániť produkt "${productName}" zo sledovania?`)) {
       return;
     }
 
     try {
       const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error(`Ошибка удаления (${res.status})`);
+      if (!res.ok) throw new Error(`Chyba pri mazaní (${res.status})`);
 
-      showToast(`Товар "${productName}" удалён`, 'info');
+      showToast(`Produkt "${productName}" bol zmazaný.`, 'info');
       if (state.currentDetailId === productId) closeHistoryModal();
       await fetchProducts();
     } catch (err) {
@@ -266,10 +266,10 @@
   async function toggleProduct(productId) {
     try {
       const res = await fetch(`/api/products/${productId}/toggle`, { method: 'POST' });
-      if (!res.ok) throw new Error('Не удалось изменить статус');
+      if (!res.ok) throw new Error('Nepodarilo sa zmeniť stav sledovania');
       const updated = await res.json();
-      const statusLabel = updated.is_active ? 'возобновлен' : 'приостановлен';
-      showToast(`Мониторинг "${updated.name}" ${statusLabel}`, 'info');
+      const statusLabel = updated.is_active ? 'obnovené' : 'pozastavené';
+      showToast(`Sledovanie "${updated.name}" bolo ${statusLabel}.`, 'info');
       await fetchProducts();
     } catch (err) {
       showToast(err.message, 'error');
@@ -288,15 +288,15 @@
       const res = await fetch(`/api/scrape/${productId}`, { method: 'POST' });
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.detail || 'Ошибка при парсинге');
+        throw new Error(errJson.detail || 'Chyba pri parsovaní');
       }
 
       const result = await res.json();
       const product = state.products.find((p) => p.id === productId);
-      const prodName = product ? product.name : 'Товар';
+      const prodName = product ? product.name : 'Produkt';
       const priceText = formatPrice(result.price, result.currency || (product ? product.currency : '€'));
 
-      showToast(`Обновлено: "${prodName}" — ${priceText} (${result.response_time_ms} мс)`, 'success');
+      showToast(`Aktualizované: "${prodName}" — ${priceText} (${result.response_time_ms} ms)`, 'success');
       await fetchProducts();
 
       if (state.currentDetailId === productId) {
@@ -321,14 +321,14 @@
     if (icon) icon.classList.add('rotating');
     btn.disabled = true;
 
-    showToast('Запущен цикл проверки всех активных товаров...', 'info');
+    showToast('Spustený cyklus kontroly všetkých aktívnych produktov...', 'info');
 
     try {
       const res = await fetch('/api/scrape/all', { method: 'POST' });
-      if (!res.ok) throw new Error(`Ошибка пакетного обновления (${res.status})`);
+      if (!res.ok) throw new Error(`Chyba pri hromadnej aktualizácii (${res.status})`);
       const result = await res.json();
       const count = result.total || result.successful || state.products.length;
-      showToast(`Проверка завершена! Обновлено товаров: ${count}`, 'success');
+      showToast(`Kontrola dokončená! Aktualizovaných produktov: ${count}`, 'success');
       await fetchProducts();
     } catch (err) {
       showToast(err.message, 'error');
@@ -341,14 +341,14 @@
 
   async function runSandboxTest(url, selector, targetContainer) {
     if (!url || !selector) {
-      showToast('Укажите URL и CSS-селектор для проверки', 'error');
+      showToast('Zadajte URL adresu a CSS selektor na overenie', 'error');
       return;
     }
 
     targetContainer.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px; color:var(--text-muted); font-size:0.85rem;">
         <span class="spinner"></span>
-        <span>Отправка HTTP-запроса и извлечение данных...</span>
+        <span>Odosielanie HTTP požiadavky a extrakcia dát...</span>
       </div>
     `;
 
@@ -366,33 +366,33 @@
           <div style="display:flex; flex-direction:column; gap:6px; width:100%;">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <span style="color:var(--green-bright); font-weight:700; font-size:1.15rem; font-family:var(--font-mono);">
-                Успешно: ${formatPrice(data.price, data.currency || '€')}
+                Úspešne: ${formatPrice(data.price, data.currency || '€')}
               </span>
               <span style="font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">
-                Время ответа: ${data.response_time_ms} мс | Статус HTTP: ${data.status_code || 200}
+                Čas odozvy: ${data.response_time_ms} ms | Stav HTTP: ${data.status_code || 200}
               </span>
             </div>
-            ${data.raw_text ? `<div style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono); background:var(--bg-surface-raised); padding:4px 8px; border-radius:4px;">Исходный текст: "${escapeHtml(data.raw_text)}"</div>` : ''}
+            ${data.raw_text ? `<div style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono); background:var(--bg-surface-raised); padding:4px 8px; border-radius:4px;">Pôvodný text: "${escapeHtml(data.raw_text)}"</div>` : ''}
           </div>
         `;
-        showToast(`Селектор сработал! Найдено: ${data.price} ${data.currency}`, 'success');
+        showToast(`Selektor funguje! Nájdená cena: ${data.price} ${data.currency}`, 'success');
       } else {
         targetContainer.innerHTML = `
           <div style="color:var(--red-bright); font-size:0.85rem; width:100%;">
-            <strong>Ошибка парсинга:</strong> ${escapeHtml(data.error || 'Селектор не найден на странице')}
-            ${data.raw_text ? `<div style="margin-top:6px; font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Текст найденного узла: "${escapeHtml(data.raw_text)}"</div>` : ''}
+            <strong>Chyba parsovania:</strong> ${escapeHtml(data.error || 'Selektor sa na stránke nenašiel')}
+            ${data.raw_text ? `<div style="margin-top:6px; font-size:0.75rem; color:var(--text-dim); font-family:var(--font-mono);">Text nájdeného elementu: "${escapeHtml(data.raw_text)}"</div>` : ''}
           </div>
         `;
-        showToast('Не удалось спарсить цену по указанному селектору', 'error');
+        showToast('Podľa zadaného selektora sa nepodarilo extrahovať cenu', 'error');
       }
     } catch (err) {
-      targetContainer.innerHTML = `<span style="color:var(--red-bright); font-size:0.85rem;">Ошибка сети: ${escapeHtml(err.message)}</span>`;
+      targetContainer.innerHTML = `<span style="color:var(--red-bright); font-size:0.85rem;">Chyba siete: ${escapeHtml(err.message)}</span>`;
       showToast(err.message, 'error');
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 6. View Rendering & UI Updates
+  // 6. Vykresľovanie zobrazenia a štatistík
   // ---------------------------------------------------------------------------
   function renderStats() {
     const total = state.products.length;
@@ -453,9 +453,9 @@
     if (filtered.length === 0) {
       const emptySearchHtml = `
         <div style="grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md);">
-          <p style="font-size: 1rem; margin-bottom: 8px; font-weight: 600; color: #fff;">По вашему запросу ничего не найдено</p>
-          <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 16px;">Попробуйте сбросить фильтры или изменить поисковую фразу</p>
-          <button class="btn btn-secondary btn-sm" id="btnResetSearch">Сбросить фильтры</button>
+          <p style="font-size: 1rem; margin-bottom: 8px; font-weight: 600; color: #fff;">Pre zadaný filter sa nenašli žiadne produkty</p>
+          <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 16px;">Skúste resetovať filtre alebo upraviť hľadaný výraz</p>
+          <button class="btn btn-secondary btn-sm" id="btnResetSearch">Resetovať filtre</button>
         </div>
       `;
 
@@ -465,7 +465,7 @@
       } else {
         el.productGrid.innerHTML = '';
         el.tableCard.classList.remove('hidden');
-        el.productsTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:36px; color:var(--text-muted);">Ничего не найдено по фильтру.</td></tr>`;
+        el.productsTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:36px; color:var(--text-muted);">Žiadne produkty nezodpovedajú zvolenému filtru.</td></tr>`;
       }
 
       const btnReset = document.getElementById('btnResetSearch');
@@ -507,15 +507,15 @@
 
     const domain = extractDomain(p.url);
     const statusClass = p.is_active ? 'active' : 'paused';
-    const statusText = p.is_active ? '● Активен' : '○ На паузе';
+    const statusText = p.is_active ? '● Aktívny' : '○ Pozastavené';
 
     let targetDiffMarkup = '';
     if (p.target_price !== null && p.current_price !== null) {
       const diff = p.current_price - p.target_price;
       if (diff <= 0) {
-        targetDiffMarkup = `<span class="target-diff good">Скидка -${formatPrice(Math.abs(diff), p.currency)}</span>`;
+        targetDiffMarkup = `<span class="target-diff good">Zľava -${formatPrice(Math.abs(diff), p.currency)}</span>`;
       } else {
-        targetDiffMarkup = `<span class="target-diff waiting">+${formatPrice(diff, p.currency)} до цели</span>`;
+        targetDiffMarkup = `<span class="target-diff waiting">+${formatPrice(diff, p.currency)} do cieľa</span>`;
       }
     }
 
@@ -537,42 +537,42 @@
 
         <div class="price-container">
           <div class="price-main">
-            <span class="price-caption">Текущая цена</span>
+            <span class="price-caption">Aktuálna cena</span>
             <span class="price-val">${formatPrice(p.current_price, p.currency)}</span>
           </div>
 
           <div class="price-target-info">
-            <span class="price-caption">Желаемая</span>
-            <span class="target-val">${p.target_price ? formatPrice(p.target_price, p.currency) : 'Не задана'}</span>
+            <span class="price-caption">Cieľová</span>
+            <span class="target-val">${p.target_price ? formatPrice(p.target_price, p.currency) : 'Nie je zadaná'}</span>
             ${targetDiffMarkup}
           </div>
         </div>
 
         <div class="card-meta">
-          <span>Селектор: <code class="selector-tag" title="${escapeHtml(p.css_selector)}">${escapeHtml(p.css_selector)}</code></span>
+          <span>Selektor: <code class="selector-tag" title="${escapeHtml(p.css_selector)}">${escapeHtml(p.css_selector)}</code></span>
           <span>${formatDate(p.updated_at)}</span>
         </div>
 
         <div class="card-actions">
-          <button class="card-btn primary btn-scrape-item" data-id="${p.id}" title="Проверить цену прямо сейчас">
+          <button class="card-btn primary btn-scrape-item" data-id="${p.id}" title="Skontrolovať cenu teraz">
             <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
             </svg>
-            <span>Проверить</span>
+            <span>Skontrolovať</span>
           </button>
 
-          <button class="card-btn btn-history-item" data-id="${p.id}" title="Посмотреть график и журнал цен">
+          <button class="card-btn btn-history-item" data-id="${p.id}" title="Zobraziť graf a históriu cien">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
             </svg>
-            <span>История</span>
+            <span>História</span>
           </button>
 
-          <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="${p.is_active ? 'Приостановить мониторинг' : 'Возобновить мониторинг'}">
+          <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="${p.is_active ? 'Pozastaviť monitoring' : 'Obnoviť monitoring'}">
             ${p.is_active ? '⏸' : '▶'}
           </button>
 
-          <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Удалить товар">
+          <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Odstrániť produkt">
             &times;
           </button>
         </div>
@@ -588,7 +588,7 @@
 
     const domain = extractDomain(p.url);
     const statusClass = p.is_active ? 'active' : 'paused';
-    const statusText = p.is_active ? 'Активен' : 'Пауза';
+    const statusText = p.is_active ? 'Aktívny' : 'Pozastavené';
 
     return `
       <tr data-id="${p.id}">
@@ -606,10 +606,10 @@
         <td style="font-size:0.8rem; color:var(--text-dim);">${formatDate(p.updated_at)}</td>
         <td style="text-align:right;">
           <div style="display:inline-flex; gap:6px;">
-            <button class="card-btn-icon btn-scrape-item" data-id="${p.id}" title="Проверить цену"><svg class="sync-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>
-            <button class="card-btn-icon btn-history-item" data-id="${p.id}" title="История"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></button>
-            <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="Пауза/Пуск">${p.is_active ? '⏸' : '▶'}</button>
-            <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Удалить">&times;</button>
+            <button class="card-btn-icon btn-scrape-item" data-id="${p.id}" title="Skontrolovať cenu"><svg class="sync-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>
+            <button class="card-btn-icon btn-history-item" data-id="${p.id}" title="História"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></button>
+            <button class="card-btn-icon btn-toggle-item" data-id="${p.id}" title="Pozastaviť/Spustiť">${p.is_active ? '⏸' : '▶'}</button>
+            <button class="card-btn-icon danger btn-delete-item" data-id="${p.id}" data-name="${escapeHtml(p.name)}" title="Odstrániť">&times;</button>
           </div>
         </td>
       </tr>
@@ -690,7 +690,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 7. Modals: Add Modal & History Modal
+  // 7. Modálne dialógy
   // ---------------------------------------------------------------------------
   function openAddModal() {
     if (!el.addModal) return;
@@ -734,7 +734,7 @@
     if (el.detailSelectorCode) el.detailSelectorCode.textContent = product.css_selector;
 
     if (el.modalProductStatus) {
-      el.modalProductStatus.textContent = product.is_active ? '● Активен' : '○ На паузе';
+      el.modalProductStatus.textContent = product.is_active ? '● Aktívny' : '○ Pozastavené';
       el.modalProductStatus.className = `badge-status ${product.is_active ? 'active' : 'paused'}`;
     }
 
@@ -742,7 +742,7 @@
       el.detailCurrentPrice.textContent = formatPrice(product.current_price, product.currency);
     }
     if (el.detailTargetPrice) {
-      el.detailTargetPrice.textContent = product.target_price ? formatPrice(product.target_price, product.currency) : 'Не задана';
+      el.detailTargetPrice.textContent = product.target_price ? formatPrice(product.target_price, product.currency) : 'Nie je zadaná';
     }
 
     try {
@@ -755,7 +755,7 @@
       const analyticsData = analyticsRes.ok ? await analyticsRes.json() : null;
 
       const records = Array.isArray(pricesData.prices) ? pricesData.prices : [];
-      if (el.detailRecordCount) el.detailRecordCount.textContent = `${records.length} замеров`;
+      if (el.detailRecordCount) el.detailRecordCount.textContent = `${records.length} záznamov`;
 
       if (analyticsData && analyticsData.statistics) {
         const stats = analyticsData.statistics;
@@ -767,12 +767,16 @@
         if (el.detailTrend) {
           if (tr && tr.direction) {
             let trText = tr.direction;
-            if (tr.direction === 'decreasing') trText = `Снижение (${tr.change_pct}%)`;
-            else if (tr.direction === 'increasing') trText = `Рост (+${tr.change_pct}%)`;
-            else trText = `Стабильна (${tr.change_pct}%)`;
+            if (tr.direction === 'decreasing' || tr.direction === 'Decreasing') {
+              trText = `Pokles (-${Math.abs(tr.change_pct)}%)`;
+            } else if (tr.direction === 'increasing' || tr.direction === 'Increasing') {
+              trText = `Rast (+${tr.change_pct}%)`;
+            } else {
+              trText = `Stabilná (${tr.change_pct}%)`;
+            }
             el.detailTrend.textContent = trText;
           } else {
-            el.detailTrend.textContent = 'Стабильна';
+            el.detailTrend.textContent = 'Stabilná';
           }
         }
       }
@@ -790,7 +794,7 @@
     if (!records || records.length === 0) {
       el.svgChartStage.innerHTML = `
         <div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:0.85rem;">
-          Нет записанных замеров цен. Нажмите «Проверить сейчас» для первого замера.
+          Zatiaľ nie sú zaznamenané žiadne merania. Kliknite na «Skontrolovať teraz» pre prvý záznam.
         </div>
       `;
       return;
@@ -800,7 +804,7 @@
     const valid = sorted.filter((r) => r.price !== null && !isNaN(r.price));
 
     if (valid.length === 0) {
-      el.svgChartStage.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim);">Нет числовых данных</div>';
+      el.svgChartStage.innerHTML = '<div style="height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-dim);">Žiadne číselné dáta</div>';
       return;
     }
 
@@ -815,7 +819,7 @@
     const chartW = W - pad.left - pad.right;
     const chartH = H - pad.top - pad.bottom;
 
-    // Сетка и подписи уровней
+    // Mriežka a úrovne cien
     const steps = [0, 0.5, 1];
     const gridLines = steps.map((pct) => {
       const y = pad.top + chartH * (1 - pct);
@@ -864,7 +868,7 @@
     if (!el.historyTableBody) return;
 
     if (!records || records.length === 0) {
-      el.historyTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">История замеров пуста.</td></tr>';
+      el.historyTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--text-dim);">História meraní je prázdna.</td></tr>';
       return;
     }
 
@@ -888,7 +892,7 @@
       }
 
       const d = new Date(cur.scraped_at);
-      const dateStr = isNaN(d.getTime()) ? cur.scraped_at : d.toLocaleString('ru-RU');
+      const dateStr = isNaN(d.getTime()) ? cur.scraped_at : d.toLocaleString('sk-SK');
 
       rows += `
         <tr>
@@ -907,12 +911,12 @@
   // 8. Event Listeners & Wiring
   // ---------------------------------------------------------------------------
   function setupEvents() {
-    // Topbar Scrape All
+    // Horné tlačidlo Aktualizovať všetko
     if (el.btnScrapeAll) {
       el.btnScrapeAll.addEventListener('click', scrapeAllProducts);
     }
 
-    // Open Add Modal
+    // Otvorenie modálneho okna pridania tovaru
     if (el.btnOpenAddModal) {
       el.btnOpenAddModal.addEventListener('click', openAddModal);
     }
@@ -920,7 +924,7 @@
       el.btnEmptyAdd.addEventListener('click', openAddModal);
     }
 
-    // Close Add Modal
+    // Zatvorenie modálneho okna
     if (el.btnCloseAddModal) el.btnCloseAddModal.addEventListener('click', closeAddModal);
     if (el.btnCancelAdd) el.btnCancelAdd.addEventListener('click', closeAddModal);
     if (el.addModal) {
@@ -929,7 +933,7 @@
       });
     }
 
-    // Add Modal Presets
+    // Predpripravené šablóny v modálnom okne
     el.presetTags.forEach((tag) => {
       tag.addEventListener('click', () => {
         const key = tag.dataset.preset;
@@ -944,13 +948,13 @@
       });
     });
 
-    // Test inside Add Modal
+    // Testovanie vnútri modálneho okna
     if (el.btnTestInModal) {
       el.btnTestInModal.addEventListener('click', () => {
         const url = el.inputUrl.value.trim();
         const selector = el.inputSelector.value.trim();
         if (!url || !selector) {
-          showToast('Введите URL и CSS-селектор для теста', 'error');
+          showToast('Zadajte URL adresu a CSS selektor na overenie', 'error');
           return;
         }
         el.modalTestResult.classList.remove('hidden');
@@ -958,7 +962,7 @@
       });
     }
 
-    // Submit Add Modal Form
+    // Odoslanie formulára pridania produktu
     if (el.addForm) {
       el.addForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -969,12 +973,12 @@
         const currency = el.selectCurrency.value;
 
         if (!url || !selector) {
-          showToast('Заполните обязательные поля (URL и CSS-селектор)', 'error');
+          showToast('Vyplňte povinné polia (URL adresu a CSS selektor)', 'error');
           return;
         }
 
         if (!name) {
-          name = extractDomain(url) + ' — товар';
+          name = extractDomain(url) + ' — produkt';
         }
 
         const payload = {
@@ -989,7 +993,7 @@
       });
     }
 
-    // Close History Modal
+    // Zatvorenie modálneho okna histórie
     if (el.btnCloseHistoryModal) el.btnCloseHistoryModal.addEventListener('click', closeHistoryModal);
     if (el.historyModal) {
       el.historyModal.addEventListener('click', (e) => {
@@ -997,7 +1001,7 @@
       });
     }
 
-    // Scrape now from History Modal
+    // Tlačidlo overenia v okne histórie
     if (el.btnModalScrapeNow) {
       el.btnModalScrapeNow.addEventListener('click', async () => {
         if (state.currentDetailId) {
@@ -1006,7 +1010,7 @@
       });
     }
 
-    // Global Escape Key to close modals
+    // Globálne zatváranie cez kláves Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (el.addModal && !el.addModal.classList.contains('hidden')) closeAddModal();
@@ -1014,7 +1018,7 @@
       }
     });
 
-    // Search Input
+    // Vyhľadávacie pole
     if (el.searchInput) {
       el.searchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
@@ -1034,7 +1038,7 @@
       });
     }
 
-    // Filter Buttons
+    // Filtračné tlačidlá
     el.filterBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         el.filterBtns.forEach((b) => b.classList.remove('active'));
@@ -1044,7 +1048,7 @@
       });
     });
 
-    // View Mode Switcher
+    // Prepínač zobrazenia (Karty vs Tabuľka)
     if (el.btnViewCards) {
       el.btnViewCards.addEventListener('click', () => {
         state.viewMode = 'cards';
@@ -1063,7 +1067,7 @@
       });
     }
 
-    // Sandbox Presets
+    // Šablóny v Sandboxe
     el.exampleChips.forEach((chip) => {
       chip.addEventListener('click', () => {
         const key = chip.dataset.preset;
@@ -1075,7 +1079,7 @@
       });
     });
 
-    // Sandbox Run Form
+    // Spustenie testu v Sandboxe
     if (el.sandboxForm) {
       el.sandboxForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1087,12 +1091,12 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 9. Application Bootstrap
+  // 9. Inicializácia aplikácie
   // ---------------------------------------------------------------------------
   function init() {
     setupEvents();
     fetchProducts();
-    // Фоновое обновление отображения каждые 30 секунд
+    // Automatické periodické obnovenie zobrazenia každých 30 sekúnd
     setInterval(fetchProducts, 30000);
   }
 
