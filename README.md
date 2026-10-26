@@ -39,6 +39,8 @@ V rámci prvej funkčnej verzie (MVP) je vytvorený kompletne spustiteľný proj
 - ⏸ **Pozastavenie a obnovenie** - možnosť dočasne pozastaviť monitorovanie tovaru a neskôr ho znovu aktivovať.
 - 🗑 **Zmazanie tovaru** - trvalé odstránenie tovaru spolu s jeho historickými záznamami (kaskádové mazanie).
 - 🤖 **Automatický periodický scraping na pozadí** - integrovaný plánovač (APScheduler), ktorý počas behu servera v konfigurovateľnom intervale (predvolene každých 60 minút) na pozadí kontroluje všetky aktívne tovary.
+- 🌐 **Dvojjazyčné rozhranie (SK / EN)** - plná lokalizácia webového dashboardu do slovenského aj anglického jazyka s okamžitým prepínaním jedným kliknutím a perzistentným ukladaním voľby do `localStorage`.
+- 🔔 **Moderné stavové hlásenia (Toasts)** - animované vizuálne notifikácie s farebným odlíšením úspechu, chyby a priebehu asynchrónnych operácií.
 - 💻 **Konzolové rozhranie (CLI)** - plnohodnotné ovládanie aplikácie cez príkazový riadok bez nutnosti otvárať prehliadač (`server`, `add`, `list`, `test`, `scrape`).
 - 🧪 **Automatické testovanie** - sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť parsovania rôznych formátov cien a mien.
 
