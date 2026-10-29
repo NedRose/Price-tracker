@@ -1,223 +1,162 @@
-# 🏷️ Price Tracker
+# Semestrálny projekt - Programovanie v Pythone
 
 **Študent:** Yaroslav Zadarnovskyi  
-**Predmet:** Programovanie v Pythone - Fakulta elektrotechniky a informatiky TUKE  
-**Akademický rok:** 2026/2027
-**Etapa:** Milestone 1 - MVP (6. týždeň semestra, 30 bodov)  
+**Názov projektu:** Price Tracker — Monitorovanie a analýza cien v e-shopoch
 
-Automatizovaný systém na sledovanie, archiváciu a analýzu cien tovarov z e-shopov s webovým dashboardom a CLI.
+Podrobné a aktuálne znenie zadania je na stránke predmetu:  
+https://marek-horvath.github.io/python/projekt/
 
----
+## Zadanie
 
-## Krátky popis / Short description
+Navrhnite a implementujte vlastný individuálny projekt v jazyku Python. Téma je voľná, projekt však musí riešiť konkrétny problém alebo poskytovať ucelenú funkcionalitu.
 
-**Price Tracker** je modulárna webová a konzolová (CLI) aplikácia v jazyku Python, ktorá automatizovane monitoruje cenový vývoj tovarov na internetových obchodoch. Používateľ zadá odkaz na produkt a CSS selektor pre cenovku - systém v pravidelných intervaloch na pozadí (alebo na vyžiadanie) asynchrónne sťahuje HTML stránku, extrahuje a normalizuje cenu, ukladá históriu do SQLite databázy a prehľadne ju vizualizuje cez webový dashboard so štatistikami a interaktívnymi grafmi.
+Projekt musí zmysluplne kombinovať minimálne **3 technologické oblasti**, napríklad:
 
----
+- skriptovanie, súbory alebo automatizácia;
+- GUI alebo webové používateľské rozhranie;
+- HTTP a externé API;
+- databáza;
+- spracovanie alebo vizualizácia dát;
+- web scraping alebo automatizácia prehliadača;
+- web backend;
+- iná primeraná Python technológia.
 
-## Čo projekt rieši / Problem being solved
+Samotný import knižnice sa nepočíta. Každá zvolená technológia musí riešiť reálnu časť projektu.
 
-Ceny tovarov na e-shopoch (Alza, Nay, Heureka, špecializované kníhkupectvá či zahraničné e-shopy) sa dynamicky menia v závislosti od dopytu, sezónnych výpredajov a marketingových zliav. Bežný spotrebiteľ naráža na tri zásadné problémy:
+## Míľniky a hodnotenie
 
-1. **Časová náročnosť:** Manuálne otváranie a overovanie desiatok záložiek každý deň je neefektívne a človek ľahko premešká krátkodobú zľavu.
-2. **Obmedzenia agregátorov:** Existujúce porovnávače cien (ako Heureka) pokrývajú iba zapojené komerčné e-shopy a nedokážu sledovať špecifické zahraničné stránky alebo menšie obchody.
-3. **Falošné akcie:** Zákazník bez histórie cien nevie posúdiť, či je „akciová cena“ skutočnou zľavou oproti minulým týždňom.
+| Časť | Termín | Body |
+| --- | --- | ---: |
+| MVP - prvá funkčná verzia | 6. týždeň semestra | 30 |
+| Finálna aplikácia | 11.-13. týždeň semestra | 40 |
+| Technická dokumentácia PDF | finálne odovzdanie | 20 |
+| Približne 5-minútové video | finálne odovzdanie | 10 |
+| **Spolu** | | **100** |
 
-**Cieľ projektu:** Poskytnúť univerzálny, nezávislý a bezplatný nástroj, ktorý pomocou CSS selektorov dokáže sledovať akýkoľvek verejne dostupný e-shop, zaznamenávať reálnu históriu cien a včas upozorniť na dosiahnutie želanej ceny.
+MVP musí obsahovať reálny spustiteľný kód a základ hlavnej funkcionality. Nestačí prázdna štruktúra, mockup ani dokument s návrhom.
 
----
+## Požadovaný obsah repozitára
 
-## Aktuálne funkcie / Current functionality (Milestone 1 - MVP)
+- zdrojový kód rozdelený do zmysluplných modulov;
+- tento `README.md` doplnený o informácie o projekte;
+- `pyproject.toml` alebo `requirements.txt`;
+- `.gitignore`;
+- `.env.example`, ak projekt používa konfiguračné premenné;
+- testy primerané typu projektu;
+- potrebné assets alebo malé datasety;
+- finálna technická dokumentácia v PDF, odporúčane v rozsahu približne 10-15 strán.
 
-V rámci prvej funkčnej verzie (MVP) je vytvorený kompletne spustiteľný projekt spájajúci backend, relačnú databázu, scraping engine, plánovač, CLI aj webové rozhranie:
+Video necommitujte ako veľký binárny súbor do Git repozitára. Spôsob jeho odovzdania bude oznámený samostatne.
 
-- ➕ **Pridanie tovaru** - zadanie URL adresy, CSS selektora ceny, voliteľného názvu tovaru a cieľovej sumy (target price).
-- 🔍 **Okamžitá kontrola cien** - možnosť spustiť okamžitý scraping jedného tovaru («Skontrolovať») alebo všetkých tovarov naraz («Aktualizovať všetko»).
-- 📋 **Prehľad tovarov** - zobrazenie sledovaných položiek s prepínaním medzi modernými kartami produktov a kompaktnou tabuľkou.
-- 📈 **Graf a história cien** - modálne okno s interaktívnym vektorovým **SVG grafom**, štatistikami (aktuálna, cieľová, minimálna, maximálna, priemerná cena, trend) a podrobným protokolom meraní s farebnou zmenou (▲ / ▼).
-- 🧪 **Sandbox (Test parsovania)** - interaktívny testovací panel na okamžité overenie funkčnosti selektora na zadanej URL bez ukladania do databázy (s prednastavenými ukážkami pre BooksToScrape, Alza.sk, Heureka.sk, Nay.sk).
-- ⏸ **Pozastavenie a obnovenie** - možnosť dočasne pozastaviť monitorovanie tovaru a neskôr ho znovu aktivovať.
-- 🗑 **Zmazanie tovaru** - trvalé odstránenie tovaru spolu s jeho historickými záznamami (kaskádové mazanie).
-- 🤖 **Automatický periodický scraping na pozadí** - integrovaný plánovač (APScheduler), ktorý počas behu servera v konfigurovateľnom intervale (predvolene každých 60 minút) na pozadí kontroluje všetky aktívne tovary.
-- 🌐 **Dvojjazyčné rozhranie (SK / EN)** - plná lokalizácia webového dashboardu do slovenského aj anglického jazyka s okamžitým prepínaním jedným kliknutím a perzistentným ukladaním voľby do `localStorage`.
-- 🔔 **Moderné stavové hlásenia (Toasts)** - animované vizuálne notifikácie s farebným odlíšením úspechu, chyby a priebehu asynchrónnych operácií.
-- 💻 **Konzolové rozhranie (CLI)** - plnohodnotné ovládanie aplikácie cez príkazový riadok bez nutnosti otvárať prehliadač (`server`, `add`, `list`, `test`, `scrape`).
-- 🧪 **Automatické testovanie** - sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť parsovania rôznych formátov cien a mien.
+## Pravidlá práce
 
----
+- Commitujte priebežne. Jeden veľký commit na konci sa nepovažuje za priebežnú prácu.
+- Projekt musí byť možné spustiť na inom počítači podľa návodu v README.
+- Necommitujte heslá, API kľúče, tokeny, osobné dáta ani obsah súboru `.env`.
+- Nepoužívajte hardcoded absolútne cesty závislé od vášho počítača.
+- Ošetrite neplatné vstupy a bežné chybové situácie.
+- Uprednostnite menší funkčný a kvalitný projekt pred veľkým nefunkčným riešením.
 
-## Plánované funkcie / Planned functionality (Do finálnej verzie)
+## Použitie AI
 
-Do finálneho odovzdania (11.–13. týždeň) je naplánované doplniť:
+AI nástroje sú povolené. Za celý odovzdaný projekt však zodpovedáte vy. Musíte rozumieť použitému kódu, vedieť ho vysvetliť, upraviť a obhájiť svoje technické rozhodnutia.
 
-- 📲 **Automatické notifikácie (Telegram / E-mail)** - odosielanie upozornení v reálnom čase, keď cena tovaru klesne na alebo pod hodnotu `target_price`.
-- 📊 **Dátová analýza cez pandas** - výpočet volatility cien, dlhodobých trendov a odhaľovanie umelo nafúknutých zliav.
-- 📉 **Generovanie a export grafov cez matplotlib** - backendové generovanie statických grafov do formátu PNG s možnosťou stiahnutia.
-- 📁 **Export dát (CSV / JSON)** - možnosť exportovať kompletnú históriu meraní pre ďalšie spracovanie.
-- 🌐 **Podpora pre JavaScript weby** - integrácia Playwright / headless prehliadača pre stránky, ktorých obsah sa generuje dynamicky cez JS.
-- 📑 **Kompletná technická dokumentácia v PDF** - vypracovanie správy podľa osnovy predmetu (10–15 strán).
+Výraznejšie použitie AI, externých šablón, tutoriálov alebo prevzatého kódu uveďte v dokumentácii. Nepochopenie podstatnej časti riešenia môže viesť k bodovej penalizácii alebo k nesplneniu podmienok predmetu.
 
----
+## Výskumné spracovanie
 
-## Použité alebo plánované technologické oblasti / Used or planned technology areas
-
-Projekt významným spôsobom kombinuje **5 technologických oblastí** v Pythone, pričom každá rieši reálnu a kľúčovú časť systému:
-
-| # | Technologická oblasť | Použité / plánované knižnice | Dôvod a význam použitia v projekte |
-|---|---|---|---|
-| 1 | **Web Scraping** | `httpx`, `BeautifulSoup4` | **Využité v MVP.** Asynchrónne sťahovanie HTML štruktúry stránok z externých serverov pomocou `httpx.AsyncClient` s reálnymi hlavičkami prehliadača (obchádzanie blokovania). Extrakcia elementov ceny cez CSS selektory a regexová normalizácia mien (`€`, `£`, `$`, `Kč`). |
-| 2 | **Web Backend & REST API** | `FastAPI`, `Pydantic`, `Uvicorn` | **Využité v MVP.** Rýchle asynchrónne REST API obsluhujúce frontend aj externé nástroje. Striktná typová validácia vstupov cez Pydantic schémy, modularizované routery a vstavaná interaktívna dokumentácia OpenAPI (Swagger). |
-| 3 | **Databázy & ORM** | `SQLAlchemy 2.0`, `SQLite` | **Využité v MVP.** Relačné modelovanie entít (`Product`, `PriceRecord`, `ScrapeLog`), väzby 1:N, parametrizované SQL dopyty cez Repository vzor a automatická inicializácia lokálnej databázy bez nutnosti manuálnej inštalácie DB servera. |
-| 4 | **Skriptovanie & Automatizácia** | `argparse`, `APScheduler`, `python-dotenv` | **Využité v MVP.** Samostatné CLI rozhranie pre správu celého systému z terminálu. Asynchrónny plánovač (`AsyncIOScheduler`) zabezpečujúci autonómny beh periodického scrapingu na pozadí. Konfigurácia oddelená od kódu v `.env`. |
-| 5 | **Používateľské rozhranie (Frontend)** | `HTML5`, `CSS3`, `Vanilla JS`, `SVG` | **Využité v MVP.** Responzívny moderný Single Page Dashboard (Linear / GitHub Slate štýl) komunikujúci s backendom cez asynchrónne `fetch` API, automatické prekresľovanie, filtre, modálne dialógy a vlastné generovanie SVG vektorových grafov. |
-| 6 | **Dátová veda** *(plánované)* | `pandas`, `matplotlib` | **Plán do finále.** Štatistické agregácie, mediány, výpočet volatility cien a export statických grafov do PNG. |
+Odovzdaný projekt môže byť použitý na pedagogický alebo vedecký výskum. Pred spracovaním budú odstránené priame identifikátory študenta a výsledky budú prezentované iba v anonymizovanej alebo súhrnnej podobe.
 
 ---
 
-## 📁 Štruktúra projektu / Project structure
+## O projekte
 
-Projekt dôsledne dodržiava pravidlá modularity a separácie zodpovedností:
+### Krátky popis
 
-```text
-price-tracker/
-├── src/
-│   ├── __init__.py
-│   ├── __main__.py             # Umožňuje volanie cez: python -m src
-│   ├── main.py                 # CLI vstupný bod (argparse) a spúšťač servera
-│   ├── config.py               # Načítanie konfigurácie z .env (dataclass Settings)
-│   ├── api/                    # Webový backend (FastAPI)
-│   │   ├── app.py              # Konfigurácia FastAPI, lifespan a routing
-│   │   ├── schemas.py          # Pydantic modely (request/response validácia)
-│   │   └── routes/             # Jednotlivé API endpointy
-│   │       ├── products.py     # CRUD operácie pre tovary
-│   │       ├── prices.py       # História cien a štatistické metriky
-│   │       └── scraping.py     # Spúšťanie a testovanie scrapingu
-│   ├── database/               # Relačná databázová vrstva
-│   │   ├── session.py          # SQLAlchemy engine, SessionLocal a init_db
-│   │   ├── models.py           # ORM modely: Product, PriceRecord, ScrapeLog
-│   │   └── repository.py       # Repozitáre s parametrizovanými SQL dotazmi
-│   └── scraper/                # Scraping engine
-│       ├── engine.py           # Asynchrónny HTTPX klient s emuláciou prehliadača
-│       ├── selectors.py        # Parsovanie číselných cien a detekcia mien
-│       └── scheduler.py        # APScheduler pre automatický beh na pozadí
-├── frontend/                   # Webový dashboard (Single Page Application)
-│   ├── index.html              # Štruktúra rozhrania, toolbar a modálne okná
-│   ├── style.css               # Moderný responzívny tmavý dizajn
-│   └── app.js                  # Frontend logika, REST API volania a SVG graf
-├── tests/                      # Automatizované testy
-│   └── test_scraper.py         # 8 unit testov v pytest pre overenie parsera
-├── data/                       # Priečinok pre lokálnu SQLite databázu
-│   └── prices.db               # (vytvára sa automaticky pri štarte)
-├── docs/                       # Dokumentácia k projektu
-├── .env.example                # Vzorový konfiguračný súbor
-├── .gitignore                  # Pravidlá ignorovania (venv, __pycache__, .env, *.db)
-├── pyproject.toml              # Konfigurácia nástrojov (pytest)
-├── requirements.txt            # Zoznam závislostí
-└── README.md                   # Dokumentácia projektu
-```
+**Price Tracker** je modulárna webová a konzolová (CLI) aplikácia v jazyku Python určená na automatizované sledovanie, archiváciu a analýzu vývoja cien tovarov na internetových obchodoch. Projekt je určený pre bežných spotrebiteľov aj online nakupujúcich, ktorí chcú ušetriť čas strávený manuálnym overovaním cien a vyhnúť sa umelo nafúknutým marketingovým zľavám. Hlavným cieľom riešenia je poskytnúť nezávislý a univerzálny nástroj, ktorý pomocou CSS selektorov na pozadí asynchrónne sťahuje HTML stránky, ukladá históriu do SQLite databázy a vizualizuje cenový vývoj vo webovom dashboarde.
 
----
+### Aktuálna funkcionalita
 
-## 🚀 Postup spustenia aktuálneho MVP / How to run the current MVP
+- **Pridanie tovaru do evidencie:** Používateľ zadá URL adresu produktu, CSS selektor prvku s cenovkou, voliteľný názov tovaru a cieľovú sumu (`target_price`).
+- **Okamžitá kontrola cien (On-demand scraping):** Možnosť spustiť okamžité overenie ceny jedného tovaru («Skontrolovať») alebo vyvolať hromadnú aktualizáciu všetkých aktívnych produktov («Aktualizovať všetko»).
+- **Moderný webový dashboard (SPA):** Responzívne rozhranie s prepínaním medzi zobrazením kariet produktov a tabuľkou, s dynamickým fulltextovým vyhľadávaním a filtrami (Všetky, Aktívne, Zľavnené, Pozastavené).
+- **Interaktívny SVG graf a história cien:** Modálne okno s vektorovým grafom dynamiky cien, analytickými ukazovateľmi (minimum, maximum, priemer, trend) a podrobným protokolom meraní s indikáciou zmeny (▲ / ▼).
+- **Testovací parser (Sandbox):** Interaktívny panel na okamžité otestovanie platnosti CSS selektora na zadanej URL adrese bez ukladania do databázy (s prednastavenými šablónami pre BooksToScrape, Alza.sk, Heureka.sk, Nay.sk).
+- **Pozastavenie a obnova monitorovania:** Možnosť dočasne prepnúť stav sledovania produktu (`is_active`) jedným kliknutím.
+- **Kaskádové mazanie položiek:** Trvalé odstránenie tovaru z databázy vrátane celej jeho historickej evidencie cien.
+- **Autonómny periodický scraping na pozadí:** Integrovaný plánovač `APScheduler`, ktorý v konfigurovateľnom časovom intervale (predvolene každých 60 minút) na pozadí overuje všetky aktívne tovary.
+- **Dvojjazyčné rozhranie (SK / EN):** Kompletná lokalizácia webového dashboardu do slovenského aj anglického jazyka s okamžitým prepínaním v hlavičke a ukladaním voľby do `localStorage`.
+- **Moderné vizuálne notifikácie (Toasts):** Animované stavové hlásenia s farebným odlíšením úspechu, chyby a priebehu operácií.
+- **Konzolové rozhranie (CLI):** Plnohodnotná správa a ovládanie aplikácie priamo z príkazového riadka pomocou `argparse` (`server`, `add`, `list`, `test`, `scrape`).
+- **Automatizované testovanie:** Sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť regexového parsera cien a mien.
 
-Aplikácia je plne spustiteľná na ľubovoľnom počítači (Windows, Linux, macOS). Lokálna databáza `SQLite` sa automaticky vytvorí pri prvom spustení bez potreby inštalovať externý databázový server.
+### Plánovaná funkcionalita
 
-### 1. Klonovanie repozitára a virtuálne prostredie
+- **Automatické notifikácie (Telegram Bot API / E-mail):** Zasielanie upozornenia v reálnom čase, keď cena tovaru klesne na alebo pod hodnotu `target_price`.
+- **Pokročilá dátová analýza cez pandas:** Výpočet cenovej volatility, mediánu, odhaľovanie klamlivých zliav a štatistické porovnávanie vývoja cien.
+- **Export dát a statických grafov:** Export histórie cien do formátov CSV a JSON a generovanie statických grafov do PNG pomocou knižnice `matplotlib`.
+- **Podpora pre dynamické JavaScript stránky:** Voliteľná integrácia headless browsera (`Playwright`) pre e-shopy vykresľujúce ceny klientskym skriptom.
+- **Kompletná technická dokumentácia:** Spracovanie záverečnej technickej správy vo formáte PDF v rozsahu 10–15 strán.
+- **Videoprezentácia:** Príprava 5-minútového prezentačného videa s ukážkou fungovania systému.
+
+### Použité technologické oblasti
+
+1. **Web scraping & HTTP:** Knižnica `httpx` (asynchrónny klient s emuláciou hlavičiek reálneho prehliadača) v kombinácii s `BeautifulSoup4` na parsovanie HTML stromu, extrakciu textových uzlov podľa CSS selektorov a regexovú normalizáciu cien a mien (`€`, `£`, `$`, `Kč`).
+2. **Web backend & REST API:** Rámec `FastAPI` bežiaci na asynchrónnom serveri `uvicorn`. Striktná typová validácia vstupných a výstupných dát cez `Pydantic` schémy, modulárne routovanie a vstavaná interaktívna OpenAPI (Swagger) dokumentácia dostupná na `/docs`.
+3. **Databázy & ORM:** `SQLAlchemy 2.0` s relačnou databázou `SQLite`. Dátové modelovanie entít (`Product`, `PriceRecord`, `ScrapeLog`), väzby 1:N s kaskádovým mazaním, Repository vzor a parametrizované SQL dotazy zabraňujúce SQL injection.
+4. **Skriptovanie & automatizácia:** Modul `argparse` pre autonómne ovládanie celého systému z príkazového riadka, `APScheduler` (`AsyncIOScheduler`) pre periodický beh kontroly cien na pozadí a knižnica `python-dotenv` pre správu konfigurácie zo súboru `.env`.
+5. **Používateľské rozhranie (Web Frontend):** Responzívny Single Page Application dashboard navrhnutý v čistom `HTML5`, `CSS3` (CSS premenné, moderný tmavý režim, Flexbox/Grid) a `Vanilla JavaScript` (ES6+) s natívnym vykresľovaním vektorových SVG grafov a plynulou lokalizáciou (SK/EN).
+
+## Inštalácia a spustenie
 
 ```bash
-# 1. Prejdite do priečinka projektu:
+# 1. Klonovanie repozitára a prechod do priečinka projektu
+git clone https://git.kpi.fei.tuke.sk/python/2026/yaroslav-zadarnovskyi.git price-tracker
 cd price-tracker
 
-# 2. Vytvorte virtuálne prostredie (odporúčaný Python 3.11 alebo 3.12):
+# 2. Vytvorenie a aktivácia virtuálneho prostredia (odporúčaný Python 3.11 alebo 3.12)
 python -m venv venv
-
-# 3. Aktivujte virtuálne prostredie:
 # Windows (PowerShell):
 .\venv\Scripts\Activate.ps1
 # Windows (cmd.exe):
 .\venv\Scripts\activate.bat
 # Linux / macOS:
 source venv/bin/activate
-```
 
-### 2. Inštalácia závislostí
-
-```bash
+# 3. Inštalácia závislostí
 pip install --upgrade pip
 pip install -r requirements.txt
-```
 
-### 3. Konfigurácia (voliteľné)
-
-Projekt funguje ihneď po inštalácii s predvolenými hodnotami. V prípade potreby zmeny portu alebo intervalu scrapingu skopírujte `.env.example`:
-
-```bash
-# Windows
-copy .env.example .env
-
-# Linux / macOS
-cp .env.example .env
-```
-
-### 4. Spustenie webovej aplikácie
-
-```bash
+# 4. Spustenie webovej aplikácie a plánovača
 python -m src server
+
+# 5. Spustenie sady automatických testov
+python -m pytest tests/ -v
 ```
 
-Po spustení uvidíte v konzole:
-```text
-INFO:     Started server process
-INFO:src.api.app:Starting Price Tracker...
-INFO:src.database.session:Initializing database tables...
-INFO:src.scraper.scheduler:Starting ScrapeScheduler with interval of 60 minutes...
-INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-```
+## Základné použitie
 
-Otvorte vo webovom prehliadači:
-- 🌐 **Webový Dashboard:** 👉 **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
-- 📑 **Interaktívna Swagger API dokumentácia:** 👉 **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**
+Po spustení servera pomocou `python -m src server` je aplikácia dostupná na:
+- 🌐 **Webový Dashboard:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- 📑 **Interaktívna Swagger API dokumentácia:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-### 5. Spustenie cez príkazový riadok (CLI)
-
-Všetky hlavné funkcie je možné ovládať priamo z terminálu:
-
+Aplikáciu je možné plnohodnotne ovládať aj cez konzolové rozhranie (CLI):
 ```bash
-# Otestovanie scrapingu stránky bez uloženia:
+# Otestovanie scrapingu zadanej stránky bez ukladania:
 python -m src test "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color"
 
-# Pridanie nového tovaru na sledovanie:
-python -m src add "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color" --name "A Light in the Attic" --target 50.0 --currency "£"
+# Pridanie nového tovaru do sledovania:
+python -m src add "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color" --name "Kniha A Light in the Attic" --target 50.0 --currency "£"
 
 # Zobrazenie formátovaného zoznamu sledovaných tovarov:
 python -m src list
 
-# Jednorazové overenie všetkých aktívnych tovarov v databáze:
+# Jednorazové spustenie kontroly všetkých aktívnych položiek v databáze:
 python -m src scrape
 ```
 
-### 6. Spustenie automatických testov
+## Zdroje a použité nástroje
 
-```bash
-python -m pytest tests/ -v
-```
-
-Výsledok:
-```text
-tests/test_scraper.py::test_extract_price_euro_format PASSED      [ 12%]
-tests/test_scraper.py::test_extract_price_comma_decimal PASSED    [ 25%]
-tests/test_scraper.py::test_extract_price_thousands PASSED        [ 37%]
-tests/test_scraper.py::test_extract_price_czech_format PASSED     [ 50%]
-tests/test_scraper.py::test_extract_price_plain_number PASSED     [ 62%]
-tests/test_scraper.py::test_extract_price_no_price PASSED         [ 75%]
-tests/test_scraper.py::test_extract_price_empty PASSED            [ 87%]
-tests/test_scraper.py::test_extract_price_with_text PASSED        [100%]
-
-============================== 8 passed in 0.05s ==============================
-```
-
----
-
-> 💡 **Čo je to CSS selektor a ako ho nájsť?**  
-> CSS selektor je značka prvku na stránke (napr. `p.price_color` alebo `.price-box__price`), ktorá určuje, kde sa v HTML kóde nachádza cena.  
-> Nájdete ho jednoducho: v prehliadači kliknite pravým tlačidlom myši na cenu tovaru → **Preskúmať položku (Inspect)** → v kóde kliknite pravým na zvýraznený riadok → **Kopírovať (Copy)** → **Kopírovať selektor (Copy selector)**.
+- **Oficiálna dokumentácia:** FastAPI ([fastapi.tiangolo.com](https://fastapi.tiangolo.com/)), BeautifulSoup4 ([crummy.com](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)), HTTPX ([python-httpx.org](https://www.python-httpx.org/)), SQLAlchemy 2.0 ([docs.sqlalchemy.org](https://docs.sqlalchemy.org/)), APScheduler ([apscheduler.readthedocs.io](https://apscheduler.readthedocs.io/)).
+- **Vývojové prostredie a nástroje:** Python 3.12, Visual Studio Code, Git, pytest.
+- **Použitie AI:** Pri návrhu architektúry, generovaní boilerplate kódu, písaní testov a formulácii dokumentácie bol využitý asistent Google Antigravity / Gemini. Všetky vygenerované komponenty boli manuálne skontrolované, zrevidované, otestované a upravené tak, aby zodpovedali programátorským štandardom a požiadavkám FEI TUKE.
