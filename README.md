@@ -1,7 +1,7 @@
 # Semestrálny projekt - Programovanie v Pythone
 
 **Študent:** Yaroslav Zadarnovskyi  
-**Názov projektu:** Price Tracker — Monitorovanie a analýza cien v e-shopoch
+**Názov projektu:** Price Tracker - Monitorovanie a analýza cien v e-shopoch
 
 Podrobné a aktuálne znenie zadania je na stránke predmetu:  
 https://marek-horvath.github.io/python/projekt/
