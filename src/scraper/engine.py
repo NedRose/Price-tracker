@@ -38,28 +38,8 @@ class ScrapeResult:
     raw_text: str | None = None
 
 
-async def scrape_price(
-    url: str,
-    css_selector: str,
-    currency: str = "€",
-    engine: str = "httpx",
-) -> ScrapeResult:
-    """Scrape price from a URL using CSS selector.
-
-    Args:
-        url: Target web page URL.
-        css_selector: CSS selector for the price element.
-        currency: Expected default currency.
-        engine: Scraping engine to use ('httpx', 'playwright', or 'auto').
-
-    Returns:
-        ScrapeResult dataclass instance.
-    """
-    if engine.lower() == "playwright":
-        from src.scraper.browser_engine import scrape_price_playwright
-
-        return await scrape_price_playwright(url, css_selector, currency=currency)
-
+async def scrape_price(url: str, css_selector: str, currency: str = "€") -> ScrapeResult:
+    """Scrape price from a URL using CSS selector."""
     start_time = time.monotonic()
     try:
         headers = dict(BROWSER_HEADERS)
@@ -80,16 +60,6 @@ async def scrape_price(
         element = soup.select_one(css_selector)
 
         if element is None:
-            if engine.lower() == "auto":
-                from src.scraper.browser_engine import (
-                    is_playwright_available,
-                    scrape_price_playwright,
-                )
-
-                if is_playwright_available():
-                    logger.info("Selector '%s' not found via HTTPX; attempting Playwright fallback...", css_selector)
-                    return await scrape_price_playwright(url, css_selector, currency=currency)
-
             return ScrapeResult(
                 success=False,
                 error=f"CSS selector '{css_selector}' not found on page",

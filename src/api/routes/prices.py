@@ -1,15 +1,12 @@
 """Price history endpoint — analytics planned for final version."""
-import json
 import logging
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from src.analytics.analyzer import analyze_price_series
-from src.analytics.visualizer import generate_price_chart
-from src.services.exporter import export_product_history_csv, export_product_history_json
 from src.api.schemas import (
     AdvancedAnalyticsResponse,
     AnalyticsResponse,
@@ -125,85 +122,4 @@ def get_product_advanced_analytics(
         discount_verdict=analysis.discount_verdict,
         recommendation=analysis.recommendation,
         recommendation_reason=analysis.recommendation_reason,
-    )
-
-
-@router.get("/{product_id}/chart.png")
-def get_product_chart(
-    product_id: int,
-    db: Session = Depends(get_db),
-) -> Response:
-    """Generate and stream a high-resolution PNG chart of product price history."""
-    product = ProductRepository.get_by_id(db=db, product_id=product_id)
-    if not product:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Product with id {product_id} not found",
-        )
-
-    records = PriceRepository.get_history(db=db, product_id=product_id, limit=2000)
-    image_bytes = generate_price_chart(
-        records=records,
-        product_name=product.name or f"Product #{product.id}",
-        currency=product.currency or "€",
-        target_price=product.target_price,
-    )
-
-    return Response(
-        content=image_bytes,
-        media_type="image/png",
-        headers={"Content-Disposition": f'inline; filename="product_{product_id}_chart.png"'},
-    )
-
-
-@router.get("/{product_id}/export/csv")
-def export_price_history_csv(
-    product_id: int,
-    db: Session = Depends(get_db),
-) -> Response:
-    """Export historical prices for a product as a downloadable CSV file."""
-    product = ProductRepository.get_by_id(db=db, product_id=product_id)
-    if not product:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Product with id {product_id} not found",
-        )
-
-    records = PriceRepository.get_history(db=db, product_id=product_id, limit=5000)
-    csv_data = export_product_history_csv(product=product, records=records)
-
-    return Response(
-        content=csv_data,
-        media_type="text/csv",
-        headers={
-            "Content-Disposition": f'attachment; filename="product_{product_id}_history.csv"',
-            "Content-Type": "text/csv; charset=utf-8",
-        },
-    )
-
-
-@router.get("/{product_id}/export/json")
-def export_price_history_json(
-    product_id: int,
-    db: Session = Depends(get_db),
-) -> Response:
-    """Export historical prices and product summary as a downloadable JSON file."""
-    product = ProductRepository.get_by_id(db=db, product_id=product_id)
-    if not product:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Product with id {product_id} not found",
-        )
-
-    records = PriceRepository.get_history(db=db, product_id=product_id, limit=5000)
-    json_data = export_product_history_json(product=product, records=records)
-    json_str = json.dumps(json_data, ensure_ascii=False, indent=2)
-
-    return Response(
-        content=json_str,
-        media_type="application/json",
-        headers={
-            "Content-Disposition": f'attachment; filename="product_{product_id}_history.json"',
-            "Content-Type": "application/json; charset=utf-8",
-        },
     )

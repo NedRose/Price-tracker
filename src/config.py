@@ -41,35 +41,6 @@ class Settings:
     max_retries: int = field(
         default_factory=lambda: int(os.getenv("MAX_RETRIES", "3"))
     )
-    telegram_bot_token: str = field(
-        default_factory=lambda: os.getenv(
-            "TELEGRAM_BOT_TOKEN", "8514548564:AAHgxESDI5PIXZXJoQ2Zdg6_y_2_KsIREt8"
-        )
-    )
-    telegram_chat_id: str = field(
-        default_factory=lambda: os.getenv("TELEGRAM_CHAT_ID", "7884830966")
-    )
-    telegram_enabled: bool = field(
-        default_factory=lambda: os.getenv("TELEGRAM_ENABLED", "true").lower() in ("true", "1", "yes")
-    )
-    email_enabled: bool = field(
-        default_factory=lambda: os.getenv("EMAIL_ENABLED", "false").lower() in ("true", "1", "yes")
-    )
-    smtp_host: str = field(
-        default_factory=lambda: os.getenv("SMTP_HOST", "smtp.gmail.com")
-    )
-    smtp_port: int = field(
-        default_factory=lambda: int(os.getenv("SMTP_PORT", "587"))
-    )
-    smtp_user: str = field(
-        default_factory=lambda: os.getenv("SMTP_USER", "")
-    )
-    smtp_password: str = field(
-        default_factory=lambda: os.getenv("SMTP_PASSWORD", "")
-    )
-    smtp_to: str = field(
-        default_factory=lambda: os.getenv("SMTP_TO", "")
-    )
 
     def __post_init__(self) -> None:
         """Ensure necessary directories exist."""

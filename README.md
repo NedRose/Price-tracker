@@ -85,29 +85,27 @@ Odovzdaný projekt môže byť použitý na pedagogický alebo vedecký výskum.
 - **Pozastavenie a obnova monitorovania:** Možnosť dočasne prepnúť stav sledovania produktu (`is_active`) jedným kliknutím.
 - **Kaskádové mazanie položiek:** Trvalé odstránenie tovaru z databázy vrátane celej jeho historickej evidencie cien.
 - **Autonómny periodický scraping na pozadí:** Integrovaný plánovač `APScheduler`, ktorý v konfigurovateľnom časovom intervale (predvolene každých 60 minút) na pozadí overuje všetky aktívne tovary.
-- **Automatické notifikácie (Telegram Bot API & E-mail):** Integrácia s Telegram Bot API a SMTP pre okamžité odosielanie upozornení pri poklese ceny na alebo pod cieľovú sumu (`target_price`) s ochranou proti duplicitnému spamovaniu.
-- **Dátová analýza cien cez pandas:** Štatistické spracovanie časových radov (volatilita / štandardná odchýlka, medián, priemer, percentuálne zmeny) a automatická detekcia podozrivých alebo umelo nafúknutých zliav (`is_fake_discount`).
-- **Generovanie statických grafov cez matplotlib:** Generovanie publikačných PNG grafov vývoja cien s vyznačenou cieľovou hladinou a exportom cez REST API a CLI.
-- **Export dát (CSV a JSON):** Export kompletnej cenovej histórie konkrétneho produktu alebo celého katalógu tovarov do formátov CSV a JSON cez API aj CLI.
-- **Podpora pre dynamické JavaScript stránky (Playwright):** Modulárny browser engine s možnosťou využitia bezhlavého prehliadača (Chromium cez Playwright) a automatickým prepínaním (`--engine httpx|playwright|auto`).
 - **Dvojjazyčné rozhranie (SK / EN):** Kompletná lokalizácia webového dashboardu do slovenského aj anglického jazyka s okamžitým prepínaním v hlavičke a ukladaním voľby do `localStorage`.
 - **Moderné vizuálne notifikácie (Toasts):** Animované stavové hlásenia s farebným odlíšením úspechu, chyby a priebehu operácií.
-- **Konzolové rozhranie (CLI):** Plnohodnotná správa a ovládanie aplikácie priamo z príkazového riadka pomocou `argparse` (`server`, `add`, `list`, `test`, `scrape`, `analyze`, `chart`, `export`, `notify-test`).
-- **Automatizované testovanie:** Sada 27 jednotkových testov v `pytest` overujúca spoľahlivosť parsera, dátovej analýzy, exportu, grafov, notifikácií a browser engine.
+- **Konzolové rozhranie (CLI):** Plnohodnotná správa a ovládanie aplikácie priamo z príkazového riadka pomocou `argparse` (`server`, `add`, `list`, `test`, `scrape`).
+- **Automatizované testovanie:** Sada 8 jednotkových testov v `pytest` overujúca spoľahlivosť regexového parsera cien a mien.
 
 ### Plánovaná funkcionalita
 
-- **Kompletná technická dokumentácia:** Spracovanie záverečnej technickej správy vo formáte PDF v rozsahu 10–15 strán podľa osnovy predmetu.
-- **Videoprezentácia:** Príprava 5-minútového prezentačného videa s ukážkou reálneho fungovania a architektúry systému.
+- **Automatické notifikácie (Telegram Bot API / E-mail):** Zasielanie upozornenia v reálnom čase, keď cena tovaru klesne na alebo pod hodnotu `target_price`.
+- **Pokročilá dátová analýza cez pandas:** Výpočet cenovej volatility, mediánu, odhaľovanie klamlivých zliav a štatistické porovnávanie vývoja cien.
+- **Export dát a statických grafov:** Export histórie cien do formátov CSV a JSON a generovanie statických grafov do PNG pomocou knižnice `matplotlib`.
+- **Podpora pre dynamické JavaScript stránky:** Voliteľná integrácia headless browsera (`Playwright`) pre e-shopy vykresľujúce ceny klientskym skriptom.
+- **Kompletná technická dokumentácia:** Spracovanie záverečnej technickej správy vo formáte PDF v rozsahu 10–15 strán.
+- **Videoprezentácia:** Príprava 5-minútového prezentačného videa s ukážkou fungovania systému.
 
 ### Použité technologické oblasti
 
-1. **Web scraping & Browser Automation:** Knižnica `httpx` (asynchrónny klient s emuláciou hlavičiek prehliadača) v kombinácii s `BeautifulSoup4` na parsovanie HTML stromu a regexovú normalizáciu cien a mien (`€`, `£`, `$`, `Kč`), doplnená o bezhlavý prehliadač `Playwright` pre dynamické JavaScript stránky.
-2. **Web backend & REST API:** Rámec `FastAPI` bežiaci na asynchrónnom serveri `uvicorn`. Typová validácia vstupov/výstupov cez `Pydantic` schémy, modularizované routery a interaktívna OpenAPI (Swagger) dokumentácia na `/docs`.
-3. **Databázy & ORM:** `SQLAlchemy 2.0` s relačnou databázou `SQLite`. Dátové modelovanie entít (`Product`, `PriceRecord`, `ScrapeLog`), väzby 1:N s kaskádovým mazaním, Repository vzor a parametrizované SQL dotazy.
-4. **Data Science & Dátová vizualizácia:** Knižnica `pandas` pre štatistickú analýzu časových radov a detekciu falošných zliav, `matplotlib` pre generovanie publikačných PNG grafov a natívne vektorové `SVG` pre dynamický webový graf.
-5. **Skriptovanie, Automatizácia & Notifikácie:** Rozhranie `argparse` pre CLI ovládanie, plánovač `APScheduler` (`AsyncIOScheduler`) pre periodický scraping na pozadí, asynchrónny Telegram Bot klient a SMTP e-mailový modul s konfiguráciou cez `python-dotenv`.
-6. **Používateľské rozhranie (Web Frontend):** Responzívny Single Page Application dashboard navrhnutý v čistom `HTML5`, `CSS3` (CSS premenné, moderný tmavý režim, Flexbox/Grid) a `Vanilla JavaScript` (ES6+) s plynulou lokalizáciou (SK/EN).
+1. **Web scraping & HTTP:** Knižnica `httpx` (asynchrónny klient s emuláciou hlavičiek reálneho prehliadača) v kombinácii s `BeautifulSoup4` na parsovanie HTML stromu, extrakciu textových uzlov podľa CSS selektorov a regexovú normalizáciu cien a mien (`€`, `£`, `$`, `Kč`).
+2. **Web backend & REST API:** Rámec `FastAPI` bežiaci na asynchrónnom serveri `uvicorn`. Striktná typová validácia vstupných a výstupných dát cez `Pydantic` schémy, modulárne routovanie a vstavaná interaktívna OpenAPI (Swagger) dokumentácia dostupná na `/docs`.
+3. **Databázy & ORM:** `SQLAlchemy 2.0` s relačnou databázou `SQLite`. Dátové modelovanie entít (`Product`, `PriceRecord`, `ScrapeLog`), väzby 1:N s kaskádovým mazaním, Repository vzor a parametrizované SQL dotazy zabraňujúce SQL injection.
+4. **Skriptovanie & automatizácia:** Modul `argparse` pre autonómne ovládanie celého systému z príkazového riadka, `APScheduler` (`AsyncIOScheduler`) pre periodický beh kontroly cien na pozadí a knižnica `python-dotenv` pre správu konfigurácie zo súboru `.env`.
+5. **Používateľské rozhranie (Web Frontend):** Responzívny Single Page Application dashboard navrhnutý v čistom `HTML5`, `CSS3` (CSS premenné, moderný tmavý režim, Flexbox/Grid) a `Vanilla JavaScript` (ES6+) s natívnym vykresľovaním vektorových SVG grafov a plynulou lokalizáciou (SK/EN).
 
 ## Inštalácia a spustenie
 
@@ -144,8 +142,8 @@ Po spustení servera pomocou `python -m src server` je aplikácia dostupná na:
 
 Aplikáciu je možné plnohodnotne ovládať aj cez konzolové rozhranie (CLI):
 ```bash
-# Otestovanie scrapingu zadanej stránky bez ukladania (s voľbou engine):
-python -m src test "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color" --engine httpx
+# Otestovanie scrapingu zadanej stránky bez ukladania:
+python -m src test "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color"
 
 # Pridanie nového tovaru do sledovania:
 python -m src add "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html" "p.price_color" --name "Kniha A Light in the Attic" --target 50.0 --currency "£"
@@ -155,19 +153,6 @@ python -m src list
 
 # Jednorazové spustenie kontroly všetkých aktívnych položiek v databáze:
 python -m src scrape
-
-# Pokročilá dátová analýza vývoja cien a detekcia falošných zliav cez pandas:
-python -m src analyze 1
-
-# Vygenerovanie statického grafu histórie cien cez matplotlib:
-python -m src chart 1 --output graf_ceny.png
-
-# Export histórie cien alebo katalógu do CSV / JSON:
-python -m src export --format csv --product-id 1 --output historia.csv
-python -m src export --format json --output katalog.json
-
-# Test odoslania notifikácie do Telegramu:
-python -m src notify-test
 ```
 
 ## Zdroje a použité nástroje

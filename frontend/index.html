@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=56">
+  <link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 
@@ -48,9 +48,6 @@
           </button>
         </div>
 
-        <button id="btnTestTelegram" class="btn btn-secondary" title="Otestovať odoslanie Telegram notifikácie">
-          <span>📲 Telegram</span>
-        </button>
         <button id="btnScrapeAll" class="btn btn-secondary" title="Spustiť kontrolu cien pre všetky aktívne produkty" data-i18n-title="btnScrapeAllTitle">
           <svg class="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
@@ -332,16 +329,6 @@
         </div>
 
         <div class="modal-actions">
-          <a id="btnDownloadChartPng" class="btn btn-secondary btn-sm" href="#" target="_blank" download title="Stiahnuť Matplotlib graf v PNG">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>PNG Graf</span>
-          </a>
-          <a id="btnExportCsv" class="btn btn-secondary btn-sm" href="#" target="_blank" download title="Exportovať históriu cien do CSV">
-            <span>CSV</span>
-          </a>
-          <a id="btnExportJson" class="btn btn-secondary btn-sm" href="#" target="_blank" download title="Exportovať históriu cien do JSON">
-            <span>JSON</span>
-          </a>
           <button id="btnModalScrapeNow" class="btn btn-secondary btn-sm" title="Spustiť kontrolu ceny teraz" data-i18n-title="btnScrapeNow">
             <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
             <span data-i18n="btnScrapeNow">Skontrolovať teraz</span>
@@ -435,6 +422,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=56"></script>
+  <script src="app.js?v=55"></script>
 </body>
 </html>

@@ -7,17 +7,10 @@ import sys
 import uvicorn
 
 from src.analytics.analyzer import analyze_price_series
-from src.analytics.visualizer import generate_price_chart
 from src.config import settings
 from src.database.repository import PriceRepository, ProductRepository, ScrapeLogRepository
 from src.database.session import SessionLocal, init_db
 from src.scraper.engine import scrape_price
-from src.services.exporter import (
-    export_all_products_csv,
-    export_product_history_csv,
-    export_product_history_json,
-)
-from src.services.notifier import notification_service
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -158,11 +151,11 @@ def run_list_products() -> None:
         db.close()
 
 
-async def run_test_scrape(url: str, selector: str, engine: str = "httpx") -> None:
+async def run_test_scrape(url: str, selector: str) -> None:
     """Test scraping a given URL with a selector without saving."""
     print(f"Testing scraper on URL: {url}")
-    print(f"Using CSS selector: {selector} (engine: {engine})")
-    result = await scrape_price(url, selector, engine=engine)
+    print(f"Using CSS selector: {selector}")
+    result = await scrape_price(url, selector)
     if result.success:
         print("Result: SUCCESS")
         print(f"  Extracted Price: {result.price:.2f} {result.currency}")
@@ -217,100 +210,6 @@ def run_analyze_product(product_id: int) -> None:
         db.close()
 
 
-def run_generate_chart(product_id: int, output_path: str | None = None) -> None:
-    """Generate Matplotlib price history chart and save to file."""
-    init_db()
-    db = SessionLocal()
-    try:
-        product = ProductRepository.get_by_id(db, product_id)
-        if not product:
-            print(f"Error: Product with ID {product_id} not found.")
-            return
-
-        records = PriceRepository.get_history(db, product_id, limit=2000)
-        target_file = output_path or f"product_{product_id}_chart.png"
-
-        generate_price_chart(
-            records=records,
-            product_name=product.name or f"Product #{product.id}",
-            currency=product.currency or "€",
-            target_price=product.target_price,
-            output_path=target_file,
-        )
-        print(f"Successfully generated price chart: {target_file}")
-    finally:
-        db.close()
-
-
-def run_export_data(
-    fmt: str = "csv",
-    product_id: int | None = None,
-    output_file: str | None = None,
-) -> None:
-    """Export product price records or catalog to CSV or JSON file."""
-    import json
-
-    init_db()
-    db = SessionLocal()
-    try:
-        fmt = fmt.lower()
-        if product_id is not None:
-            product = ProductRepository.get_by_id(db, product_id)
-            if not product:
-                print(f"Error: Product with ID {product_id} not found.")
-                return
-
-            records = PriceRepository.get_history(db, product_id, limit=5000)
-            if fmt == "csv":
-                content = export_product_history_csv(product, records)
-                def_filename = f"product_{product_id}_history.csv"
-            else:
-                data = export_product_history_json(product, records)
-                content = json.dumps(data, ensure_ascii=False, indent=2)
-                def_filename = f"product_{product_id}_history.json"
-        else:
-            products = ProductRepository.get_all(db, skip=0, limit=10000)
-            if fmt == "csv":
-                content = export_all_products_csv(products)
-                def_filename = "price_tracker_catalog.csv"
-            else:
-                prod_dicts = [
-                    {
-                        "id": p.id,
-                        "name": p.name,
-                        "url": p.url,
-                        "current_price": p.current_price,
-                        "target_price": p.target_price,
-                        "currency": p.currency,
-                        "is_active": p.is_active,
-                    }
-                    for p in products
-                ]
-                content = json.dumps({"products": prod_dicts}, ensure_ascii=False, indent=2)
-                def_filename = "price_tracker_catalog.json"
-
-        target_path = output_file or def_filename
-        with open(target_path, "w", encoding="utf-8") as f:
-            f.write(content)
-        print(f"Successfully exported {fmt.upper()} data to: {target_path}")
-    finally:
-        db.close()
-
-
-async def run_notify_test() -> None:
-    """Send test notification via Telegram Bot API."""
-    print("Testing Telegram connection...")
-    try:
-        res = await notification_service.telegram.test_connection()
-        if res.get("ok"):
-            bot = res.get("bot", {})
-            print(f"SUCCESS: Connected to Telegram bot @{bot.get('username')}. Test message sent!")
-        else:
-            print(f"FAILED: {res.get('error')}")
-    except Exception as e:
-        print(f"ERROR: {e}")
-
-
 def main() -> None:
     """CLI entry point dispatcher."""
     parser = argparse.ArgumentParser(
@@ -340,25 +239,10 @@ def main() -> None:
     test_parser = subparsers.add_parser("test", help="Test scrape without saving")
     test_parser.add_argument("url", type=str, help="Product URL")
     test_parser.add_argument("selector", type=str, help="CSS selector for price element")
-    test_parser.add_argument("--engine", choices=["httpx", "playwright", "auto"], default="httpx", help="Scraping engine")
 
     # analyze
     analyze_parser = subparsers.add_parser("analyze", help="Analyze price history using pandas")
     analyze_parser.add_argument("product_id", type=int, help="ID of product to analyze")
-
-    # chart
-    chart_parser = subparsers.add_parser("chart", help="Generate Matplotlib price chart image")
-    chart_parser.add_argument("product_id", type=int, help="ID of product to chart")
-    chart_parser.add_argument("--output", type=str, default=None, help="Output PNG file path")
-
-    # export
-    export_parser = subparsers.add_parser("export", help="Export price history or products to CSV/JSON")
-    export_parser.add_argument("--format", choices=["csv", "json"], default="csv", help="Export format (csv or json)")
-    export_parser.add_argument("--product-id", type=int, default=None, help="Product ID (omit to export all products)")
-    export_parser.add_argument("--output", type=str, default=None, help="Output destination file path")
-
-    # notify-test
-    subparsers.add_parser("notify-test", help="Send a test notification to Telegram")
 
     args = parser.parse_args()
 
@@ -377,15 +261,9 @@ def main() -> None:
     elif args.command == "list":
         run_list_products()
     elif args.command == "test":
-        asyncio.run(run_test_scrape(url=args.url, selector=args.selector, engine=args.engine))
+        asyncio.run(run_test_scrape(url=args.url, selector=args.selector))
     elif args.command == "analyze":
         run_analyze_product(product_id=args.product_id)
-    elif args.command == "chart":
-        run_generate_chart(product_id=args.product_id, output_path=args.output)
-    elif args.command == "export":
-        run_export_data(fmt=args.format, product_id=args.product_id, output_file=args.output)
-    elif args.command == "notify-test":
-        asyncio.run(run_notify_test())
     else:
         parser.print_help()
         sys.exit(1)

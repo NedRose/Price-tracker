@@ -13,7 +13,6 @@ from src.database.repository import (
 )
 from src.database.session import get_db
 from src.scraper.engine import scrape_price
-from src.services.notifier import AlertPayload, notification_service
 
 logger = logging.getLogger(__name__)
 
@@ -25,11 +24,7 @@ async def test_scrape_endpoint(
     payload: ScrapeTestRequest,
 ) -> ScrapeResultResponse:
     """Test scrape a URL without saving results."""
-    result = await scrape_price(
-        url=payload.url,
-        css_selector=payload.css_selector,
-        engine=payload.engine or "httpx",
-    )
+    result = await scrape_price(url=payload.url, css_selector=payload.css_selector)
     return ScrapeResultResponse(
         success=result.success,
         price=result.price,
@@ -60,7 +55,6 @@ async def scrape_single_product(
     )
 
     if result.success and result.price is not None:
-        old_price = product.current_price
         PriceRepository.add_record(
             db=db,
             product_id=product.id,
@@ -78,21 +72,6 @@ async def scrape_single_product(
             status="success",
             response_time_ms=result.response_time_ms,
         )
-        if notification_service.should_alert(
-            product_id=product.id,
-            new_price=result.price,
-            target_price=product.target_price,
-        ):
-            alert = AlertPayload(
-                product_id=product.id,
-                name=product.name or product.url,
-                url=product.url,
-                new_price=result.price,
-                old_price=old_price,
-                target_price=product.target_price,
-                currency=result.currency or product.currency or "€",
-            )
-            await notification_service.notify_target_reached(alert)
     else:
         ScrapeLogRepository.add_log(
             db=db,
@@ -131,7 +110,6 @@ async def scrape_all_active_products(
         )
 
         if result.success and result.price is not None:
-            old_price = product.current_price
             PriceRepository.add_record(
                 db=db,
                 product_id=product.id,
@@ -149,21 +127,6 @@ async def scrape_all_active_products(
                 status="success",
                 response_time_ms=result.response_time_ms,
             )
-            if notification_service.should_alert(
-                product_id=product.id,
-                new_price=result.price,
-                target_price=product.target_price,
-            ):
-                alert = AlertPayload(
-                    product_id=product.id,
-                    name=product.name or product.url,
-                    url=product.url,
-                    new_price=result.price,
-                    old_price=old_price,
-                    target_price=product.target_price,
-                    currency=result.currency or product.currency or "€",
-                )
-                await notification_service.notify_target_reached(alert)
             success_count += 1
             results.append(
                 {
