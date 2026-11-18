@@ -9,6 +9,7 @@ from src.config import settings
 from src.database.repository import PriceRepository, ProductRepository, ScrapeLogRepository
 from src.database.session import SessionLocal
 from src.scraper.engine import scrape_price
+from src.services.notifier import AlertPayload, notification_service
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +81,7 @@ class ScrapeScheduler:
                 result = await scrape_price(url, selector, currency=currency)
 
                 if result.success and result.price is not None:
+                    old_price = product.current_price
                     # Save PriceRecord
                     PriceRepository.add_record(
                         db=db,
@@ -93,6 +95,24 @@ class ScrapeScheduler:
                         product_id=product_id,
                         price=result.price,
                     )
+                    # Check for price drop alert
+                    if notification_service.should_alert(
+                        product_id=product_id,
+                        new_price=result.price,
+                        target_price=product.target_price,
+                    ):
+                        alert = AlertPayload(
+                            product_id=product_id,
+                            name=product.name or url,
+                            url=url,
+                            new_price=result.price,
+                            old_price=old_price,
+                            target_price=product.target_price,
+                            currency=result.currency or currency,
+                        )
+                        asyncio.create_task(
+                            notification_service.notify_target_reached(alert)
+                        )
                     # Save ScrapeLog
                     ScrapeLogRepository.add_log(
                         db=db,
