@@ -3,10 +3,11 @@ import logging
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from src.analytics.analyzer import analyze_price_series
+from src.analytics.visualizer import generate_price_chart
 from src.api.schemas import (
     AdvancedAnalyticsResponse,
     AnalyticsResponse,
@@ -122,4 +123,32 @@ def get_product_advanced_analytics(
         discount_verdict=analysis.discount_verdict,
         recommendation=analysis.recommendation,
         recommendation_reason=analysis.recommendation_reason,
+    )
+
+
+@router.get("/{product_id}/chart.png")
+def get_product_chart(
+    product_id: int,
+    db: Session = Depends(get_db),
+) -> Response:
+    """Generate and stream a high-resolution PNG chart of product price history."""
+    product = ProductRepository.get_by_id(db=db, product_id=product_id)
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Product with id {product_id} not found",
+        )
+
+    records = PriceRepository.get_history(db=db, product_id=product_id, limit=2000)
+    image_bytes = generate_price_chart(
+        records=records,
+        product_name=product.name or f"Product #{product.id}",
+        currency=product.currency or "€",
+        target_price=product.target_price,
+    )
+
+    return Response(
+        content=image_bytes,
+        media_type="image/png",
+        headers={"Content-Disposition": f'inline; filename="product_{product_id}_chart.png"'},
     )
