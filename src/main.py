@@ -6,6 +6,7 @@ import sys
 
 import uvicorn
 
+from src.analytics.analyzer import analyze_price_series
 from src.config import settings
 from src.database.repository import PriceRepository, ProductRepository, ScrapeLogRepository
 from src.database.session import SessionLocal, init_db
@@ -169,6 +170,46 @@ async def run_test_scrape(url: str, selector: str) -> None:
             print(f"  Raw Text:      '{result.raw_text}'")
 
 
+def run_analyze_product(product_id: int) -> None:
+    """Analyze historical prices of a product using pandas and output summary."""
+    init_db()
+    db = SessionLocal()
+    try:
+        product = ProductRepository.get_by_id(db, product_id)
+        if not product:
+            print(f"Error: Product with ID {product_id} not found.")
+            return
+
+        records = PriceRepository.get_history(db, product_id, limit=2000)
+        res = analyze_price_series(records, target_price=product.target_price)
+
+        print("=" * 60)
+        print(f"PANDAS PRICE ANALYSIS: {product.name or 'Product #' + str(product.id)}")
+        print("=" * 60)
+        print(f"URL:              {product.url}")
+        print(f"Current Price:    {res.current_price} {product.currency if res.current_price is not None else ''}")
+        print(f"Target Price:     {product.target_price} {product.currency if product.target_price is not None else 'Not set'}")
+        print(f"Total Records:    {res.count}")
+        print("-" * 60)
+        print("STATISTICS:")
+        print(f"  Minimum:        {res.min_price} {product.currency}")
+        print(f"  Maximum:        {res.max_price} {product.currency}")
+        print(f"  Mean (Average): {res.mean_price} {product.currency}")
+        print(f"  Median:         {res.median_price} {product.currency}")
+        print(f"  Std Deviation:  {res.std_dev} (volatility)")
+        print(f"  Trend:          {res.trend_direction} ({res.change_pct:+.2f}%)")
+        print("-" * 60)
+        print("MARKET AUDIT & FAKE DISCOUNT DETECTION:")
+        print(f"  Fake Discount?  {'YES - SUSPICIOUS' if res.is_fake_discount else 'NO'}")
+        print(f"  Verdict:        {res.discount_verdict}")
+        print("-" * 60)
+        print(f"RECOMMENDATION:   [{res.recommendation}]")
+        print(f"  Reason:         {res.recommendation_reason}")
+        print("=" * 60)
+    finally:
+        db.close()
+
+
 def main() -> None:
     """CLI entry point dispatcher."""
     parser = argparse.ArgumentParser(
@@ -199,6 +240,10 @@ def main() -> None:
     test_parser.add_argument("url", type=str, help="Product URL")
     test_parser.add_argument("selector", type=str, help="CSS selector for price element")
 
+    # analyze
+    analyze_parser = subparsers.add_parser("analyze", help="Analyze price history using pandas")
+    analyze_parser.add_argument("product_id", type=int, help="ID of product to analyze")
+
     args = parser.parse_args()
 
     if args.command == "server":
@@ -217,6 +262,8 @@ def main() -> None:
         run_list_products()
     elif args.command == "test":
         asyncio.run(run_test_scrape(url=args.url, selector=args.selector))
+    elif args.command == "analyze":
+        run_analyze_product(product_id=args.product_id)
     else:
         parser.print_help()
         sys.exit(1)

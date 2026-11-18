@@ -67,6 +67,24 @@ class AnalyticsResponse(BaseModel):
     trend: dict
 
 
+class AdvancedAnalyticsResponse(BaseModel):
+    product_id: int
+    count: int
+    current_price: float | None
+    min_price: float | None
+    max_price: float | None
+    mean_price: float | None
+    median_price: float | None
+    std_dev: float | None
+    change_pct: float
+    change_absolute: float
+    trend_direction: str
+    is_fake_discount: bool
+    discount_verdict: str
+    recommendation: str
+    recommendation_reason: str
+
+
 class ScrapeTestRequest(BaseModel):
     url: str = Field(..., min_length=10)
     css_selector: str = Field(..., min_length=1)

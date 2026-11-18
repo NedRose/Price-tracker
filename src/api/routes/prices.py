@@ -6,7 +6,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from src.analytics.analyzer import analyze_price_series
 from src.api.schemas import (
+    AdvancedAnalyticsResponse,
     AnalyticsResponse,
     PriceHistoryResponse,
     PriceRecordResponse,
@@ -59,7 +61,7 @@ def get_product_analytics(
     product_id: int,
     db: Session = Depends(get_db),
 ) -> AnalyticsResponse:
-    """Return aggregated statistical price metrics and trend direction."""
+    """Return aggregated statistical price metrics and trend direction using pandas."""
     product = ProductRepository.get_by_id(db=db, product_id=product_id)
     if not product:
         raise HTTPException(
@@ -67,38 +69,57 @@ def get_product_analytics(
             detail=f"Product with id {product_id} not found",
         )
 
-    records = PriceRepository.get_history(db=db, product_id=product_id, limit=500)
-    prices = [r.price for r in records if r.price is not None]
-
-    if not prices:
-        return AnalyticsResponse(
-            product_id=product_id,
-            statistics={"min": None, "max": None, "mean": None, "count": 0},
-            trend={"direction": "Stable", "change_pct": 0.0},
-        )
-
-    min_val = min(prices)
-    max_val = max(prices)
-    mean_val = round(sum(prices) / len(prices), 2)
-
-    direction = "Stable"
-    change_pct = 0.0
-    if len(prices) >= 2:
-        diff = prices[-1] - prices[0]
-        if prices[0] > 0:
-            change_pct = round((diff / prices[0]) * 100, 2)
-        if diff < 0:
-            direction = "Decreasing"
-        elif diff > 0:
-            direction = "Increasing"
+    records = PriceRepository.get_history(db=db, product_id=product_id, limit=1000)
+    analysis = analyze_price_series(records, target_price=product.target_price)
 
     return AnalyticsResponse(
         product_id=product_id,
         statistics={
-            "min": min_val,
-            "max": max_val,
-            "mean": mean_val,
-            "count": len(prices),
+            "min": analysis.min_price,
+            "max": analysis.max_price,
+            "mean": analysis.mean_price,
+            "median": analysis.median_price,
+            "std": analysis.std_dev,
+            "count": analysis.count,
         },
-        trend={"direction": direction, "change_pct": change_pct},
+        trend={
+            "direction": analysis.trend_direction,
+            "change_pct": analysis.change_pct,
+            "change_absolute": analysis.change_absolute,
+        },
+    )
+
+
+@router.get("/{product_id}/advanced-analytics", response_model=AdvancedAnalyticsResponse)
+def get_product_advanced_analytics(
+    product_id: int,
+    db: Session = Depends(get_db),
+) -> AdvancedAnalyticsResponse:
+    """Return detailed pandas time-series analytics and fake discount analysis."""
+    product = ProductRepository.get_by_id(db=db, product_id=product_id)
+    if not product:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Product with id {product_id} not found",
+        )
+
+    records = PriceRepository.get_history(db=db, product_id=product_id, limit=2000)
+    analysis = analyze_price_series(records, target_price=product.target_price)
+
+    return AdvancedAnalyticsResponse(
+        product_id=product_id,
+        count=analysis.count,
+        current_price=analysis.current_price,
+        min_price=analysis.min_price,
+        max_price=analysis.max_price,
+        mean_price=analysis.mean_price,
+        median_price=analysis.median_price,
+        std_dev=analysis.std_dev,
+        change_pct=analysis.change_pct,
+        change_absolute=analysis.change_absolute,
+        trend_direction=analysis.trend_direction,
+        is_fake_discount=analysis.is_fake_discount,
+        discount_verdict=analysis.discount_verdict,
+        recommendation=analysis.recommendation,
+        recommendation_reason=analysis.recommendation_reason,
     )
