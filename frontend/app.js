@@ -380,6 +380,7 @@
     langBtns: document.querySelectorAll('#langSwitch .lang-btn'),
 
     // Hlavička a akcie
+    btnTestTelegram: document.getElementById('btnTestTelegram'),
     btnScrapeAll: document.getElementById('btnScrapeAll'),
     btnOpenAddModal: document.getElementById('btnOpenAddModal'),
 
@@ -433,6 +434,9 @@
     modalProductStatus: document.getElementById('modalProductStatus'),
     modalProductStoreLink: document.getElementById('modalProductStoreLink'),
     btnModalScrapeNow: document.getElementById('btnModalScrapeNow'),
+    btnDownloadChartPng: document.getElementById('btnDownloadChartPng'),
+    btnExportCsv: document.getElementById('btnExportCsv'),
+    btnExportJson: document.getElementById('btnExportJson'),
     detailCurrentPrice: document.getElementById('detailCurrentPrice'),
     detailTargetPrice: document.getElementById('detailTargetPrice'),
     detailMinPrice: document.getElementById('detailMinPrice'),
@@ -1129,6 +1133,9 @@
     if (el.historyModalTitle) el.historyModalTitle.textContent = product.name;
     if (el.modalProductStoreLink) el.modalProductStoreLink.href = product.url;
     if (el.detailSelectorCode) el.detailSelectorCode.textContent = product.css_selector;
+    if (el.btnDownloadChartPng) el.btnDownloadChartPng.href = `/api/products/${productId}/chart.png`;
+    if (el.btnExportCsv) el.btnExportCsv.href = `/api/products/${productId}/export?format=csv`;
+    if (el.btnExportJson) el.btnExportJson.href = `/api/products/${productId}/export?format=json`;
 
     if (el.modalProductStatus) {
       el.modalProductStatus.textContent = product.is_active ? t('statusActive') : t('statusPaused');
@@ -1323,6 +1330,27 @@
     // Horné tlačidlo Aktualizovať všetko
     if (el.btnScrapeAll) {
       el.btnScrapeAll.addEventListener('click', scrapeAllProducts);
+    }
+
+    // Tlačidlo testu Telegram notifikácií
+    if (el.btnTestTelegram) {
+      el.btnTestTelegram.addEventListener('click', async () => {
+        el.btnTestTelegram.disabled = true;
+        showToast('Odosiela sa testovacia Telegram správa...', 'info');
+        try {
+          const res = await fetch('/api/notifications/test-telegram', { method: 'POST' });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            showToast('Telegram notifikácia úspešne odoslaná! Skontrolujte správy bota.', 'success');
+          } else {
+            showToast(data.detail || 'Chyba pri teste Telegramu', 'error');
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          el.btnTestTelegram.disabled = false;
+        }
+      });
     }
 
     // Otvorenie modálneho okna pridania tovaru

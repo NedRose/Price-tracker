@@ -25,7 +25,11 @@ async def test_scrape_endpoint(
     payload: ScrapeTestRequest,
 ) -> ScrapeResultResponse:
     """Test scrape a URL without saving results."""
-    result = await scrape_price(url=payload.url, css_selector=payload.css_selector)
+    result = await scrape_price(
+        url=payload.url,
+        css_selector=payload.css_selector,
+        engine=payload.engine or "httpx",
+    )
     return ScrapeResultResponse(
         success=result.success,
         price=result.price,

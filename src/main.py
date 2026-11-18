@@ -158,11 +158,11 @@ def run_list_products() -> None:
         db.close()
 
 
-async def run_test_scrape(url: str, selector: str) -> None:
+async def run_test_scrape(url: str, selector: str, engine: str = "httpx") -> None:
     """Test scraping a given URL with a selector without saving."""
     print(f"Testing scraper on URL: {url}")
-    print(f"Using CSS selector: {selector}")
-    result = await scrape_price(url, selector)
+    print(f"Using CSS selector: {selector} (engine: {engine})")
+    result = await scrape_price(url, selector, engine=engine)
     if result.success:
         print("Result: SUCCESS")
         print(f"  Extracted Price: {result.price:.2f} {result.currency}")
@@ -340,6 +340,7 @@ def main() -> None:
     test_parser = subparsers.add_parser("test", help="Test scrape without saving")
     test_parser.add_argument("url", type=str, help="Product URL")
     test_parser.add_argument("selector", type=str, help="CSS selector for price element")
+    test_parser.add_argument("--engine", choices=["httpx", "playwright", "auto"], default="httpx", help="Scraping engine")
 
     # analyze
     analyze_parser = subparsers.add_parser("analyze", help="Analyze price history using pandas")
@@ -376,7 +377,7 @@ def main() -> None:
     elif args.command == "list":
         run_list_products()
     elif args.command == "test":
-        asyncio.run(run_test_scrape(url=args.url, selector=args.selector))
+        asyncio.run(run_test_scrape(url=args.url, selector=args.selector, engine=args.engine))
     elif args.command == "analyze":
         run_analyze_product(product_id=args.product_id)
     elif args.command == "chart":
