@@ -12,6 +12,11 @@ from src.config import settings
 from src.database.repository import PriceRepository, ProductRepository, ScrapeLogRepository
 from src.database.session import SessionLocal, init_db
 from src.scraper.engine import scrape_price
+from src.services.exporter import (
+    export_all_products_csv,
+    export_product_history_csv,
+    export_product_history_json,
+)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -236,6 +241,61 @@ def run_generate_chart(product_id: int, output_path: str | None = None) -> None:
         db.close()
 
 
+def run_export_data(
+    fmt: str = "csv",
+    product_id: int | None = None,
+    output_file: str | None = None,
+) -> None:
+    """Export product price records or catalog to CSV or JSON file."""
+    import json
+
+    init_db()
+    db = SessionLocal()
+    try:
+        fmt = fmt.lower()
+        if product_id is not None:
+            product = ProductRepository.get_by_id(db, product_id)
+            if not product:
+                print(f"Error: Product with ID {product_id} not found.")
+                return
+
+            records = PriceRepository.get_history(db, product_id, limit=5000)
+            if fmt == "csv":
+                content = export_product_history_csv(product, records)
+                def_filename = f"product_{product_id}_history.csv"
+            else:
+                data = export_product_history_json(product, records)
+                content = json.dumps(data, ensure_ascii=False, indent=2)
+                def_filename = f"product_{product_id}_history.json"
+        else:
+            products = ProductRepository.get_all(db, skip=0, limit=10000)
+            if fmt == "csv":
+                content = export_all_products_csv(products)
+                def_filename = "price_tracker_catalog.csv"
+            else:
+                prod_dicts = [
+                    {
+                        "id": p.id,
+                        "name": p.name,
+                        "url": p.url,
+                        "current_price": p.current_price,
+                        "target_price": p.target_price,
+                        "currency": p.currency,
+                        "is_active": p.is_active,
+                    }
+                    for p in products
+                ]
+                content = json.dumps({"products": prod_dicts}, ensure_ascii=False, indent=2)
+                def_filename = "price_tracker_catalog.json"
+
+        target_path = output_file or def_filename
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print(f"Successfully exported {fmt.upper()} data to: {target_path}")
+    finally:
+        db.close()
+
+
 def main() -> None:
     """CLI entry point dispatcher."""
     parser = argparse.ArgumentParser(
@@ -275,6 +335,12 @@ def main() -> None:
     chart_parser.add_argument("product_id", type=int, help="ID of product to chart")
     chart_parser.add_argument("--output", type=str, default=None, help="Output PNG file path")
 
+    # export
+    export_parser = subparsers.add_parser("export", help="Export price history or products to CSV/JSON")
+    export_parser.add_argument("--format", choices=["csv", "json"], default="csv", help="Export format (csv or json)")
+    export_parser.add_argument("--product-id", type=int, default=None, help="Product ID (omit to export all products)")
+    export_parser.add_argument("--output", type=str, default=None, help="Output destination file path")
+
     args = parser.parse_args()
 
     if args.command == "server":
@@ -297,6 +363,8 @@ def main() -> None:
         run_analyze_product(product_id=args.product_id)
     elif args.command == "chart":
         run_generate_chart(product_id=args.product_id, output_path=args.output)
+    elif args.command == "export":
+        run_export_data(fmt=args.format, product_id=args.product_id, output_file=args.output)
     else:
         parser.print_help()
         sys.exit(1)
