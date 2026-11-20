@@ -7,6 +7,7 @@ import sys
 import uvicorn
 
 from src.analytics.analyzer import analyze_price_series
+from src.analytics.visualizer import generate_price_chart
 from src.config import settings
 from src.database.repository import PriceRepository, ProductRepository, ScrapeLogRepository
 from src.database.session import SessionLocal, init_db
@@ -210,6 +211,31 @@ def run_analyze_product(product_id: int) -> None:
         db.close()
 
 
+def run_generate_chart(product_id: int, output_path: str | None = None) -> None:
+    """Generate Matplotlib price history chart and save to file."""
+    init_db()
+    db = SessionLocal()
+    try:
+        product = ProductRepository.get_by_id(db, product_id)
+        if not product:
+            print(f"Error: Product with ID {product_id} not found.")
+            return
+
+        records = PriceRepository.get_history(db, product_id, limit=2000)
+        target_file = output_path or f"product_{product_id}_chart.png"
+
+        generate_price_chart(
+            records=records,
+            product_name=product.name or f"Product #{product.id}",
+            currency=product.currency or "€",
+            target_price=product.target_price,
+            output_path=target_file,
+        )
+        print(f"Successfully generated price chart: {target_file}")
+    finally:
+        db.close()
+
+
 def main() -> None:
     """CLI entry point dispatcher."""
     parser = argparse.ArgumentParser(
@@ -244,6 +270,11 @@ def main() -> None:
     analyze_parser = subparsers.add_parser("analyze", help="Analyze price history using pandas")
     analyze_parser.add_argument("product_id", type=int, help="ID of product to analyze")
 
+    # chart
+    chart_parser = subparsers.add_parser("chart", help="Generate Matplotlib price chart image")
+    chart_parser.add_argument("product_id", type=int, help="ID of product to chart")
+    chart_parser.add_argument("--output", type=str, default=None, help="Output PNG file path")
+
     args = parser.parse_args()
 
     if args.command == "server":
@@ -264,6 +295,8 @@ def main() -> None:
         asyncio.run(run_test_scrape(url=args.url, selector=args.selector))
     elif args.command == "analyze":
         run_analyze_product(product_id=args.product_id)
+    elif args.command == "chart":
+        run_generate_chart(product_id=args.product_id, output_path=args.output)
     else:
         parser.print_help()
         sys.exit(1)
