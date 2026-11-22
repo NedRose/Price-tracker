@@ -2,7 +2,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from src.api.schemas import (
@@ -13,6 +13,7 @@ from src.api.schemas import (
 )
 from src.database.repository import ProductRepository
 from src.database.session import get_db
+from src.services.exporter import export_all_products_csv
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +35,24 @@ def list_products(
         active_only=active_only,
     )
     return products
+
+
+@router.get("/export/csv")
+def export_products_catalog_csv(
+    db: Session = Depends(get_db),
+) -> Response:
+    """Export all tracked products catalog as a downloadable CSV."""
+    products = ProductRepository.get_all(db=db, skip=0, limit=10000)
+    csv_data = export_all_products_csv(products)
+
+    return Response(
+        content=csv_data,
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": 'attachment; filename="price_tracker_catalog.csv"',
+            "Content-Type": "text/csv; charset=utf-8",
+        },
+    )
 
 
 @router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
