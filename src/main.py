@@ -17,6 +17,7 @@ from src.services.exporter import (
     export_product_history_csv,
     export_product_history_json,
 )
+from src.services.notifier import notification_service
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -296,6 +297,20 @@ def run_export_data(
         db.close()
 
 
+async def run_notify_test() -> None:
+    """Send test notification via Telegram Bot API."""
+    print("Testing Telegram connection...")
+    try:
+        res = await notification_service.telegram.test_connection()
+        if res.get("ok"):
+            bot = res.get("bot", {})
+            print(f"SUCCESS: Connected to Telegram bot @{bot.get('username')}. Test message sent!")
+        else:
+            print(f"FAILED: {res.get('error')}")
+    except Exception as e:
+        print(f"ERROR: {e}")
+
+
 def main() -> None:
     """CLI entry point dispatcher."""
     parser = argparse.ArgumentParser(
@@ -341,6 +356,9 @@ def main() -> None:
     export_parser.add_argument("--product-id", type=int, default=None, help="Product ID (omit to export all products)")
     export_parser.add_argument("--output", type=str, default=None, help="Output destination file path")
 
+    # notify-test
+    subparsers.add_parser("notify-test", help="Send a test notification to Telegram")
+
     args = parser.parse_args()
 
     if args.command == "server":
@@ -365,6 +383,8 @@ def main() -> None:
         run_generate_chart(product_id=args.product_id, output_path=args.output)
     elif args.command == "export":
         run_export_data(fmt=args.format, product_id=args.product_id, output_file=args.output)
+    elif args.command == "notify-test":
+        asyncio.run(run_notify_test())
     else:
         parser.print_help()
         sys.exit(1)

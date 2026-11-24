@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from src.config import settings
 from src.database.session import init_db
 from src.scraper.scheduler import ScrapeScheduler
-from src.api.routes import products, prices, scraping
+from src.api.routes import products, prices, scraping, notifications
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(products.router)
     app.include_router(prices.router)
     app.include_router(scraping.router)
+    app.include_router(notifications.router)
     
     # Serve frontend
     frontend_dir = Path(__file__).resolve().parent.parent.parent / "frontend"
