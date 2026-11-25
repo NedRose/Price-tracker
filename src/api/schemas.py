@@ -88,6 +88,7 @@ class AdvancedAnalyticsResponse(BaseModel):
 class ScrapeTestRequest(BaseModel):
     url: str = Field(..., min_length=10)
     css_selector: str = Field(..., min_length=1)
+    engine: str = Field("httpx", description="Engine: 'httpx', 'playwright', or 'auto'")
 
 
 class MessageResponse(BaseModel):
