@@ -93,7 +93,7 @@ Odovzdaný projekt môže byť použitý na pedagogický alebo vedecký výskum.
 - **Dvojjazyčné rozhranie (SK / EN):** Kompletná lokalizácia webového dashboardu do slovenského aj anglického jazyka s okamžitým prepínaním v hlavičke a ukladaním voľby do `localStorage`.
 - **Moderné vizuálne notifikácie (Toasts):** Animované stavové hlásenia s farebným odlíšením úspechu, chyby a priebehu operácií.
 - **Konzolové rozhranie (CLI):** Plnohodnotná správa a ovládanie aplikácie priamo z príkazového riadka pomocou `argparse` (`server`, `add`, `list`, `test`, `scrape`, `analyze`, `chart`, `export`, `notify-test`).
-- **Automatizované testovanie:** Sada 27 jednotkových testov v `pytest` overujúca spoľahlivosť parsera, dátovej analýzy, exportu, grafov, notifikácií a browser engine.
+- **Automatizované testovanie:** Sada 29 jednotkových a integračných testov v `pytest` overujúca spoľahlivosť parsera, REST API, dátovej analýzy, exportu, grafov, notifikácií a browser engine.
 
 ### Plánovaná funkcionalita
 
@@ -128,11 +128,16 @@ source venv/bin/activate
 # 3. Inštalácia závislostí
 pip install --upgrade pip
 pip install -r requirements.txt
+# (Voliteľné) Pre podporu dynamických JavaScript stránok cez Playwright:
+# pip install playwright && playwright install chromium
 
-# 4. Spustenie webovej aplikácie a plánovača
+# 4. (Voliteľné) Konfigurácia premenných prostredia pre notifikácie
+# Windows: copy .env.example .env | Linux/macOS: cp .env.example .env
+
+# 5. Spustenie webovej aplikácie a plánovača
 python -m src server
 
-# 5. Spustenie sady automatických testov
+# 6. Spustenie sady automatických testov
 python -m pytest tests/ -v
 ```
 

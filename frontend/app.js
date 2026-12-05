@@ -58,6 +58,7 @@
       sandboxPresets: 'Príklady na test:',
       sandboxUrlLabel: 'URL adresa stránky produktu',
       sandboxSelectorLabel: 'CSS selektor prvku s cenou',
+      sandboxEngineLabel: 'Scraping engine',
       btnRunSandbox: 'Otestovať parsovanie',
       sandboxPlaceholder: 'Zadajte URL a CSS selektor a kliknite na «Otestovať parsovanie»',
       sandboxTesting: 'Odosielanie HTTP požiadavky a extrakcia dát...',
@@ -94,6 +95,13 @@
       metricMax: 'Maximum',
       metricAvg: 'Priemerná cena',
       metricTrend: 'Trend',
+      metricMedian: 'Medián',
+      metricStdDev: 'Volatilita (σ)',
+      recBuy: 'KÚPIŤ (BUY)',
+      recWait: 'POČKAŤ (WAIT)',
+      recNeutral: 'NEUTRÁLNE',
+      fakeDiscountYes: '⚠ Falošná zľava',
+      fakeDiscountNo: '✓ Reálna cena',
       chartCaption: 'Graf vývoja ceny',
       recordsCount: 'záznamov',
       historyCaption: 'Záznam overení cien',
@@ -158,7 +166,7 @@
       defaultProductName: '{domain} — produkt',
 
       // Footer
-      footerMeta: 'TUKE FEI • Semestrálny projekt (Milestone 1 MVP)',
+      footerMeta: 'TUKE FEI • Semestrálny projekt',
       footerTop: 'Hore ↑',
     },
     en: {
@@ -208,6 +216,7 @@
       sandboxPresets: 'Quick presets:',
       sandboxUrlLabel: 'Product page URL',
       sandboxSelectorLabel: 'Price CSS selector',
+      sandboxEngineLabel: 'Scraping engine',
       btnRunSandbox: 'Test Parser',
       sandboxPlaceholder: 'Enter URL and CSS selector, then click "Test Parser"',
       sandboxTesting: 'Sending HTTP request and extracting data...',
@@ -244,6 +253,13 @@
       metricMax: 'Maximum',
       metricAvg: 'Average Price',
       metricTrend: 'Trend',
+      metricMedian: 'Median',
+      metricStdDev: 'Volatility (σ)',
+      recBuy: 'BUY',
+      recWait: 'WAIT',
+      recNeutral: 'NEUTRAL',
+      fakeDiscountYes: '⚠ Fake Discount',
+      fakeDiscountNo: '✓ Fair Price',
       chartCaption: 'Price Dynamics Chart',
       recordsCount: 'records',
       historyCaption: 'Price Check Log',
@@ -308,7 +324,7 @@
       defaultProductName: '{domain} — product',
 
       // Footer
-      footerMeta: 'TUKE FEI • Semester Project (Milestone 1 MVP)',
+      footerMeta: 'TUKE FEI • Semester Project',
       footerTop: 'Top ↑',
     }
   };
@@ -409,6 +425,7 @@
     sandboxForm: document.getElementById('sandboxForm'),
     sandboxUrl: document.getElementById('sandboxUrl'),
     sandboxSelector: document.getElementById('sandboxSelector'),
+    sandboxEngine: document.getElementById('sandboxEngine'),
     btnRunSandbox: document.getElementById('btnRunSandbox'),
     sandboxOutput: document.getElementById('sandboxOutput'),
     exampleChips: document.querySelectorAll('.example-chip'),
@@ -443,6 +460,13 @@
     detailMaxPrice: document.getElementById('detailMaxPrice'),
     detailAvgPrice: document.getElementById('detailAvgPrice'),
     detailTrend: document.getElementById('detailTrend'),
+    pandasAuditCard: document.getElementById('pandasAuditCard'),
+    detailRecommendation: document.getElementById('detailRecommendation'),
+    detailFakeDiscountBadge: document.getElementById('detailFakeDiscountBadge'),
+    detailMedianPrice: document.getElementById('detailMedianPrice'),
+    detailStdDev: document.getElementById('detailStdDev'),
+    detailRecReason: document.getElementById('detailRecReason'),
+    detailDiscountVerdict: document.getElementById('detailDiscountVerdict'),
     detailRecordCount: document.getElementById('detailRecordCount'),
     svgChartStage: document.getElementById('svgChartStage'),
     historyTableBody: document.getElementById('historyTableBody'),
@@ -740,7 +764,7 @@
     }
   }
 
-  async function runSandboxTest(url, selector, targetContainer) {
+  async function runSandboxTest(url, selector, targetContainer, engine = 'httpx') {
     if (!url || !selector) {
       showToast(t('toastEnterUrlAndSelector'), 'error');
       return;
@@ -757,7 +781,7 @@
       const res = await fetch('/api/scrape/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, css_selector: selector }),
+        body: JSON.stringify({ url, css_selector: selector, engine }),
       });
 
       const data = await res.json();
@@ -1134,8 +1158,8 @@
     if (el.modalProductStoreLink) el.modalProductStoreLink.href = product.url;
     if (el.detailSelectorCode) el.detailSelectorCode.textContent = product.css_selector;
     if (el.btnDownloadChartPng) el.btnDownloadChartPng.href = `/api/products/${productId}/chart.png`;
-    if (el.btnExportCsv) el.btnExportCsv.href = `/api/products/${productId}/export?format=csv`;
-    if (el.btnExportJson) el.btnExportJson.href = `/api/products/${productId}/export?format=json`;
+    if (el.btnExportCsv) el.btnExportCsv.href = `/api/products/${productId}/export/csv`;
+    if (el.btnExportJson) el.btnExportJson.href = `/api/products/${productId}/export/json`;
 
     if (el.modalProductStatus) {
       el.modalProductStatus.textContent = product.is_active ? t('statusActive') : t('statusPaused');
@@ -1152,7 +1176,7 @@
     try {
       const [pricesRes, analyticsRes] = await Promise.all([
         fetch(`/api/products/${productId}/prices`),
-        fetch(`/api/products/${productId}/analytics`),
+        fetch(`/api/products/${productId}/advanced-analytics`),
       ]);
 
       const pricesData = pricesRes.ok ? await pricesRes.json() : { prices: [] };
@@ -1161,28 +1185,61 @@
       const records = Array.isArray(pricesData.prices) ? pricesData.prices : [];
       if (el.detailRecordCount) el.detailRecordCount.textContent = `${records.length} ${t('recordsCount')}`;
 
-      if (analyticsData && analyticsData.statistics) {
-        const stats = analyticsData.statistics;
-        if (el.detailMinPrice) el.detailMinPrice.textContent = stats.min !== null ? formatPrice(stats.min, product.currency) : '—';
-        if (el.detailMaxPrice) el.detailMaxPrice.textContent = stats.max !== null ? formatPrice(stats.max, product.currency) : '—';
-        if (el.detailAvgPrice) el.detailAvgPrice.textContent = stats.mean !== null ? formatPrice(stats.mean, product.currency) : '—';
+      if (analyticsData) {
+        if (el.detailMinPrice) el.detailMinPrice.textContent = analyticsData.min_price !== null ? formatPrice(analyticsData.min_price, product.currency) : '—';
+        if (el.detailMaxPrice) el.detailMaxPrice.textContent = analyticsData.max_price !== null ? formatPrice(analyticsData.max_price, product.currency) : '—';
+        if (el.detailAvgPrice) el.detailAvgPrice.textContent = analyticsData.mean_price !== null ? formatPrice(analyticsData.mean_price, product.currency) : '—';
 
-        const tr = analyticsData.trend;
         if (el.detailTrend) {
-          if (tr && tr.direction) {
-            let trText = tr.direction;
-            if (tr.direction === 'decreasing' || tr.direction === 'Decreasing') {
-              trText = `${t('trendDrop')} (-${Math.abs(tr.change_pct)}%)`;
-            } else if (tr.direction === 'increasing' || tr.direction === 'Increasing') {
-              trText = `${t('trendRise')} (+${tr.change_pct}%)`;
-            } else {
-              trText = `${t('trendStable')} (${tr.change_pct}%)`;
-            }
-            el.detailTrend.textContent = trText;
+          const dir = analyticsData.trend_direction;
+          const pct = analyticsData.change_pct ?? 0;
+          if (dir === 'Decreasing' || dir === 'decreasing') {
+            el.detailTrend.textContent = `${t('trendDrop')} (-${Math.abs(pct)}%)`;
+          } else if (dir === 'Increasing' || dir === 'increasing') {
+            el.detailTrend.textContent = `${t('trendRise')} (+${pct}%)`;
           } else {
-            el.detailTrend.textContent = t('trendStable');
+            el.detailTrend.textContent = `${t('trendStable')} (${pct}%)`;
           }
         }
+
+        if (el.pandasAuditCard) {
+          el.pandasAuditCard.classList.remove('hidden', 'is-fake', 'is-buy');
+          if (analyticsData.is_fake_discount) {
+            el.pandasAuditCard.classList.add('is-fake');
+          } else if (analyticsData.recommendation === 'BUY') {
+            el.pandasAuditCard.classList.add('is-buy');
+          }
+
+          if (el.detailRecommendation) {
+            const rec = analyticsData.recommendation || 'NEUTRAL';
+            el.detailRecommendation.className = `audit-rec-badge rec-${rec.toLowerCase()}`;
+            el.detailRecommendation.textContent =
+              rec === 'BUY' ? t('recBuy') : rec === 'WAIT' ? t('recWait') : t('recNeutral');
+          }
+
+          if (el.detailFakeDiscountBadge) {
+            const isFake = Boolean(analyticsData.is_fake_discount);
+            el.detailFakeDiscountBadge.className = `audit-discount-badge ${isFake ? 'disc-fake' : 'disc-ok'}`;
+            el.detailFakeDiscountBadge.textContent = isFake ? t('fakeDiscountYes') : t('fakeDiscountNo');
+          }
+
+          if (el.detailMedianPrice) {
+            el.detailMedianPrice.textContent =
+              analyticsData.median_price !== null ? formatPrice(analyticsData.median_price, product.currency) : '—';
+          }
+          if (el.detailStdDev) {
+            el.detailStdDev.textContent =
+              analyticsData.std_dev !== null ? `${analyticsData.std_dev.toFixed(2)} ${product.currency}` : '—';
+          }
+          if (el.detailRecReason) {
+            el.detailRecReason.textContent = analyticsData.recommendation_reason || '';
+          }
+          if (el.detailDiscountVerdict) {
+            el.detailDiscountVerdict.textContent = analyticsData.discount_verdict || '';
+          }
+        }
+      } else if (el.pandasAuditCard) {
+        el.pandasAuditCard.classList.add('hidden');
       }
 
       renderSvgChart(records, product.currency);
@@ -1522,7 +1579,8 @@
         e.preventDefault();
         const url = el.sandboxUrl.value.trim();
         const selector = el.sandboxSelector.value.trim();
-        runSandboxTest(url, selector, el.sandboxOutput);
+        const engine = el.sandboxEngine ? el.sandboxEngine.value : 'httpx';
+        runSandboxTest(url, selector, el.sandboxOutput, engine);
       });
     }
   }

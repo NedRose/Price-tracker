@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=56">
+  <link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 
@@ -233,6 +233,15 @@
               <input type="text" id="sandboxSelector" class="font-mono" placeholder="p.price_color" required>
             </div>
 
+            <div class="input-field flex-1">
+              <label for="sandboxEngine" data-i18n="sandboxEngineLabel">Engine</label>
+              <select id="sandboxEngine">
+                <option value="httpx" selected>HTTPX (Rýchly HTML)</option>
+                <option value="auto">Auto (HTTPX + Playwright)</option>
+                <option value="playwright">Playwright (JS Browser)</option>
+              </select>
+            </div>
+
             <button type="submit" id="btnRunSandbox" class="btn btn-primary btn-sandbox-run">
               <span data-i18n="btnRunSandbox">Otestovať parsovanie</span>
             </button>
@@ -379,6 +388,23 @@
           </div>
         </div>
 
+        <!-- Data Science: Pandas analýza a detekcia falošných zliav -->
+        <div class="pandas-audit-card hidden" id="pandasAuditCard">
+          <div class="audit-top">
+            <div class="audit-badges">
+              <span class="audit-rec-badge" id="detailRecommendation">NEUTRAL</span>
+              <span class="audit-discount-badge" id="detailFakeDiscountBadge">OK</span>
+            </div>
+            <div class="audit-extra-metrics">
+              <span><span data-i18n="metricMedian">Medián</span>: <strong id="detailMedianPrice">--</strong></span>
+              <span class="dot">•</span>
+              <span><span data-i18n="metricStdDev">Volatilita (σ)</span>: <strong id="detailStdDev">--</strong></span>
+            </div>
+          </div>
+          <p class="audit-reason" id="detailRecReason"></p>
+          <p class="audit-verdict" id="detailDiscountVerdict"></p>
+        </div>
+
         <!-- Interaktívny SVG graf -->
         <div class="chart-box">
           <div class="chart-header">
@@ -426,7 +452,7 @@
       <div class="footer-meta">
         <strong>Price Tracker</strong>
         <span class="dot">•</span>
-        <span data-i18n="footerMeta">TUKE FEI • Semestrálny projekt (Milestone 1 MVP)</span>
+        <span data-i18n="footerMeta">TUKE FEI • Semestrálny projekt</span>
       </div>
       <div class="footer-links">
         <a href="/docs" target="_blank" rel="noopener noreferrer">Swagger API</a>
@@ -435,6 +461,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=56"></script>
+  <script src="app.js?v=58"></script>
 </body>
 </html>

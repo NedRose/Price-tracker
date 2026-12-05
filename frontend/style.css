@@ -870,8 +870,9 @@ body {
   flex-direction: column;
 }
 
-.input-field.flex-3 { flex: 3; min-width: 280px; }
-.input-field.flex-2 { flex: 2; min-width: 200px; }
+.input-field.flex-3 { flex: 3; min-width: 260px; }
+.input-field.flex-2 { flex: 2; min-width: 190px; }
+.input-field.flex-1 { flex: 1; min-width: 165px; }
 
 .input-field label {
   font-size: 0.8rem;
@@ -881,6 +882,7 @@ body {
 }
 
 .input-field input,
+.input-field select,
 .form-group input,
 .form-group select {
   width: 100%;
@@ -1148,6 +1150,106 @@ body {
   font-size: 0.95rem;
   font-weight: 700;
   color: #fff;
+}
+
+/* Data Science Pandas Audit Card */
+.pandas-audit-card {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.pandas-audit-card.hidden {
+  display: none;
+}
+
+.pandas-audit-card.is-fake {
+  border-color: rgba(248, 81, 73, 0.55);
+  background-color: rgba(248, 81, 73, 0.06);
+}
+
+.pandas-audit-card.is-buy {
+  border-color: rgba(63, 185, 80, 0.45);
+  background-color: rgba(63, 185, 80, 0.05);
+}
+
+.audit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.audit-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audit-rec-badge,
+.audit-discount-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.audit-rec-badge.rec-buy {
+  background-color: var(--green-bg);
+  color: var(--green-bright);
+  border: 1px solid rgba(63, 185, 80, 0.35);
+}
+
+.audit-rec-badge.rec-wait {
+  background-color: var(--amber-bg);
+  color: var(--amber-bright);
+  border: 1px solid rgba(227, 179, 65, 0.35);
+}
+
+.audit-rec-badge.rec-neutral {
+  background-color: var(--bg-surface-raised);
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+}
+
+.audit-discount-badge.disc-ok {
+  background-color: var(--bg-surface-raised);
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+}
+
+.audit-discount-badge.disc-fake {
+  background-color: var(--red-bg);
+  color: var(--red-bright);
+  border: 1px solid rgba(248, 81, 73, 0.4);
+}
+
+.audit-extra-metrics {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.audit-extra-metrics strong {
+  color: var(--text-white);
+}
+
+.audit-reason {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-white);
+  margin-bottom: 4px;
+}
+
+.audit-verdict {
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
 /* Блок графика */

@@ -95,6 +95,7 @@ def test_notification_service_should_alert():
 async def test_notification_service_notify_target_reached():
     """Test notify_target_reached dispatches to Telegram and Email."""
     svc = NotificationService()
+    svc.telegram.enabled = True
     svc.telegram.send_message = AsyncMock(return_value={"ok": True})
     svc.email.enabled = True
     svc.email.send_email = AsyncMock(return_value=True)

@@ -42,15 +42,13 @@ class Settings:
         default_factory=lambda: int(os.getenv("MAX_RETRIES", "3"))
     )
     telegram_bot_token: str = field(
-        default_factory=lambda: os.getenv(
-            "TELEGRAM_BOT_TOKEN", "8514548564:AAHgxESDI5PIXZXJoQ2Zdg6_y_2_KsIREt8"
-        )
+        default_factory=lambda: os.getenv("TELEGRAM_BOT_TOKEN", "")
     )
     telegram_chat_id: str = field(
-        default_factory=lambda: os.getenv("TELEGRAM_CHAT_ID", "7884830966")
+        default_factory=lambda: os.getenv("TELEGRAM_CHAT_ID", "")
     )
     telegram_enabled: bool = field(
-        default_factory=lambda: os.getenv("TELEGRAM_ENABLED", "true").lower() in ("true", "1", "yes")
+        default_factory=lambda: os.getenv("TELEGRAM_ENABLED", "false").lower() in ("true", "1", "yes")
     )
     email_enabled: bool = field(
         default_factory=lambda: os.getenv("EMAIL_ENABLED", "false").lower() in ("true", "1", "yes")
