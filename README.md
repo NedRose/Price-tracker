@@ -94,7 +94,7 @@ Odovzdaný projekt môže byť použitý na pedagogický alebo vedecký výskum.
 - **Moderné vizuálne notifikácie (Toasts):** Animované stavové hlásenia s farebným odlíšením úspechu, chyby a priebehu operácií.
 - **Konzolové rozhranie (CLI):** Plnohodnotná správa a ovládanie aplikácie priamo z príkazového riadka pomocou `argparse` (`server`, `add`, `list`, `test`, `scrape`, `analyze`, `chart`, `export`, `notify-test`).
 - **Automatizované testovanie:** Sada 29 jednotkových a integračných testov v `pytest` overujúca spoľahlivosť parsera, REST API, dátovej analýzy, exportu, grafov, notifikácií a browser engine.
-- **Technická dokumentácia (PDF):** Kompletná 13-stranová technická správa v súbore [`docs/documentation.pdf`](docs/documentation.pdf) s architektúrou, implementáciou, testovaním a návodom.
+- **Technická dokumentácia (PDF):** Kompletná 12-stranová technická správa v súbore [`docs/documentation.pdf`](docs/documentation.pdf) s architektúrou, implementáciou, testovaním a návodom.
 
 ### Plánovaná funkcionalita
 
