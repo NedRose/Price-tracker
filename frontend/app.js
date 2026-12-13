@@ -150,6 +150,11 @@
       trendStable: 'Stabilná',
 
       // Toasts & Alerts
+      btnTestTelegramTitle: 'Otestovať odoslanie Telegram notifikácie',
+      toastTelegramSending: 'Odosiela sa testovacia Telegram správa...',
+      toastTelegramSuccess: 'Telegram notifikácia úspešne odoslaná! Skontrolujte správy bota.',
+      toastTelegramError: 'Chyba pri teste Telegramu',
+      toastClose: 'Zavrieť',
       toastCycleStarted: 'Spustený cyklus kontroly všetkých aktívnych produktov...',
       toastCycleFinished: 'Kontrola dokončená! Aktualizovaných produktov: {count}',
       toastCycleError: 'Chyba pri hromadnej aktualizácii ({status})',
@@ -308,6 +313,11 @@
       trendStable: 'Stable',
 
       // Toasts & Alerts
+      btnTestTelegramTitle: 'Send a test Telegram notification',
+      toastTelegramSending: 'Sending test Telegram message...',
+      toastTelegramSuccess: 'Telegram notification sent successfully! Check your bot messages.',
+      toastTelegramError: 'Telegram test error',
+      toastClose: 'Close',
       toastCycleStarted: 'Started check cycle for all active products...',
       toastCycleFinished: 'Check complete! Updated products: {count}',
       toastCycleError: 'Batch update error ({status})',
@@ -547,7 +557,7 @@
     toast.innerHTML = `
       <div class="toast-icon">${iconSvg}</div>
       <div class="toast-content">${escapeHtml(message)}</div>
-      <button class="toast-close" aria-label="Zavrieť">&times;</button>
+      <button class="toast-close" aria-label="${escapeHtml(t('toastClose'))}">&times;</button>
     `;
 
     toast.querySelector('.toast-close').addEventListener('click', () => {
@@ -718,7 +728,7 @@
 
       const result = await res.json();
       const product = state.products.find((p) => p.id === productId);
-      const prodName = product ? product.name : 'Produkt';
+      const prodName = product ? product.name : t('thProduct');
       const priceText = formatPrice(result.price, result.currency || (product ? product.currency : '€'));
 
       showToast(t('toastScrapeSuccess', { name: prodName, price: priceText, ms: result.response_time_ms }), 'success');
@@ -1393,14 +1403,14 @@
     if (el.btnTestTelegram) {
       el.btnTestTelegram.addEventListener('click', async () => {
         el.btnTestTelegram.disabled = true;
-        showToast('Odosiela sa testovacia Telegram správa...', 'info');
+        showToast(t('toastTelegramSending'), 'info');
         try {
           const res = await fetch('/api/notifications/test-telegram', { method: 'POST' });
           const data = await res.json();
           if (res.ok && data.success) {
-            showToast('Telegram notifikácia úspešne odoslaná! Skontrolujte správy bota.', 'success');
+            showToast(t('toastTelegramSuccess'), 'success');
           } else {
-            showToast(data.detail || 'Chyba pri teste Telegramu', 'error');
+            showToast(data.detail || t('toastTelegramError'), 'error');
           }
         } catch (err) {
           showToast(err.message, 'error');
