@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 import io
+import os
 from datetime import datetime
 from typing import Any, Sequence
+
+if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+    os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
 

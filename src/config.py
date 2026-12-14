@@ -9,12 +9,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _is_vercel() -> bool:
+    return bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+
+
 def _default_database_url() -> str:
     """Resolve database URL, using /tmp for SQLite on Vercel's read-only filesystem."""
     env_url = os.getenv("DATABASE_URL")
     if env_url:
         return env_url
-    if os.getenv("VERCEL"):
+    if _is_vercel():
         return "sqlite:////tmp/prices.db"
     return f"sqlite:///{BASE_DIR / 'data' / 'prices.db'}"
 

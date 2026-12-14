@@ -41,6 +41,8 @@ SessionLocal = sessionmaker(
     bind=engine,
 )
 
+_default_db_initialized = False
+
 
 def init_db(target_engine: Engine | None = None) -> None:
     """Create all tables defined in models if they do not exist.
@@ -48,9 +50,12 @@ def init_db(target_engine: Engine | None = None) -> None:
     Args:
         target_engine: SQLAlchemy Engine to use. Defaults to the global engine.
     """
+    global _default_db_initialized
     eng = target_engine or engine
     logger.info("Initializing database tables...")
     Base.metadata.create_all(bind=eng)
+    if target_engine is None:
+        _default_db_initialized = True
     logger.info("Database tables initialized successfully.")
 
 
@@ -60,6 +65,8 @@ def get_db() -> Generator[Session, None, None]:
     Yields:
         Session: Active SQLAlchemy database session.
     """
+    if not _default_db_initialized:
+        init_db()
     db: Session = SessionLocal()
     try:
         yield db

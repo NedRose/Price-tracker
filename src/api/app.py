@@ -15,7 +15,9 @@ from src.api.routes import products, prices, scraping, notifications
 
 logger = logging.getLogger(__name__)
 
-scheduler = ScrapeScheduler(settings.scrape_interval_minutes)
+_IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+scheduler = None if _IS_VERCEL else ScrapeScheduler(settings.scrape_interval_minutes)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,11 +25,11 @@ async def lifespan(app: FastAPI):
     logging.basicConfig(level=getattr(logging, settings.log_level))
     logger.info("Starting Price Tracker...")
     init_db()
-    if not os.getenv("VERCEL"):
+    if scheduler is not None:
         scheduler.start()
     yield
     # Shutdown
-    if not os.getenv("VERCEL"):
+    if scheduler is not None:
         scheduler.stop()
     logger.info("Price Tracker stopped.")
 
