@@ -9,15 +9,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
+def _default_database_url() -> str:
+    """Resolve database URL, using /tmp for SQLite on Vercel's read-only filesystem."""
+    env_url = os.getenv("DATABASE_URL")
+    if env_url:
+        return env_url
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/prices.db"
+    return f"sqlite:///{BASE_DIR / 'data' / 'prices.db'}"
+
+
 @dataclass
 class Settings:
     """Application settings with defaults."""
 
-    database_url: str = field(
-        default_factory=lambda: os.getenv(
-            "DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'prices.db'}"
-        )
-    )
+    database_url: str = field(default_factory=_default_database_url)
     scrape_interval_minutes: int = field(
         default_factory=lambda: int(os.getenv("SCRAPE_INTERVAL_MINUTES", "60"))
     )

@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -22,10 +23,12 @@ async def lifespan(app: FastAPI):
     logging.basicConfig(level=getattr(logging, settings.log_level))
     logger.info("Starting Price Tracker...")
     init_db()
-    scheduler.start()
+    if not os.getenv("VERCEL"):
+        scheduler.start()
     yield
     # Shutdown
-    scheduler.stop()
+    if not os.getenv("VERCEL"):
+        scheduler.stop()
     logger.info("Price Tracker stopped.")
 
 def create_app() -> FastAPI:
